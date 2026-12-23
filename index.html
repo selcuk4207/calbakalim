@@ -405,9 +405,9 @@ en:{title:'Çalbakalım',sub:'Set up, play along, and see what went wrong. No ex
  done:'Done. Scroll down for your result.',stopped:'Stopped.',busy:'Working…',
  noJudge:'This round was without listening, so no mistakes were measured.',noRes:'No result yet for this piece.',
  sc:['score','right','too late','wrong','not heard'],part:'Part',
- silent:'nothing heard. Play harder, or hold the phone closer to the guitar or amp.',
+ silent:'no strum heard here. Did you skip it? If you did play, strum harder or hold the phone closer to the guitar or amp.',
  late:'right notes, but you started too late. Move your fingers to the next shape during the last click of the part before.',
- wrong:(h,e)=>`I mostly heard ${h} instead of ${e}.`,other:'something else',
+ wrong:(h,e)=>`I mostly heard ${h} instead of ${e}.`,other:'something else',wrongU:e=>`This did not sound like ${e}.`,capoAuto:n=>`Your guitar sounded ${n} fret${n>1?'s':''} higher than the piece (a capo on fret ${n}?), so I compared it that way.`,tunedLow:n=>`Your guitar sounded ${n} fret${n>1?'s':''} lower than the piece (tuned down?), so I compared it that way.`,capoOff:'You played without a capo, so I compared without one and turned the capo setting off.',tempoNote:b=>`You played at about ${b} clicks per minute; I followed your tempo.`,tuneOff:c=>`Your guitar sounds about ${Math.abs(c)} cent too ${c>0?'high':'low'} (out of tune${c>0?', or a capo on fret 1':''}). Tune it with the tuner first; I compared it as it sounded.`,noisy:'There was a lot of background noise (TV, street?). The result may be less exact: record in a quiet room.',tUp:'too low: tighten the string',tDown:'too high: loosen the string',tOk:'in tune',tFar:'far off: turn slowly and play again',
  allGood:'Everything was right! Try again 10 clicks per minute faster.',
  analysing:'Analysing the recording…',anRead:mb=>`Reading the file (${mb} MB)…`,anDecode:'Preparing the sound…',anCalc:'Analysing…',liveAn:'Listening to the video…',left:t=>`about ${t} left`,passed:t=>`${t} passed`,cancel:'Cancel',cancelled:'Analysis cancelled.',tapAn:'Start analysis',noGuitar:'I can\'t hear a guitar in this recording.',
  fileDone:(n,b,s)=>`Done: compared ${n} parts at ${b} clicks per minute, starting ${s} s into the recording.`,fileErr:'I can\'t read this file. Try mp3, wav or m4a.',
@@ -440,9 +440,9 @@ tr:{title:'Çalbakalım',sub:'Ayarla, birlikte çal ve neyin yanlış gittiğini
  done:'Bitti. Sonucun için aşağı kaydır.',stopped:'Durduruldu.',busy:'Çalışıyor…',
  noJudge:'Bu tur dinlemeden yapıldı, bu yüzden hata ölçülmedi.',noRes:'Bu parça için henüz sonuç yok.',
  sc:['puan','doğru','geç','yanlış','duyulmadı'],part:'Bölüm',
- silent:'hiçbir şey duyulmadı. Daha güçlü çal veya telefonu gitara ya da amfiye daha yakın tut.',
+ silent:'burada vuruş duyulmadı. Atladın mı? Çaldıysan daha güçlü vur veya telefonu gitara ya da amfiye daha yakın tut.',
  late:'doğru çaldın ama geç başladın. Önceki bölümün son tıkında parmaklarını bir sonraki şekle taşı.',
- wrong:(h,e)=>`${e} yerine çoğunlukla ${h} duydum.`,other:'başka bir şey',
+ wrong:(h,e)=>`${e} yerine çoğunlukla ${h} duydum.`,other:'başka bir şey',wrongU:e=>`Bu ${e} gibi duyulmadı.`,capoAuto:n=>`Gitarın parçadan ${n} perde daha ince çıktı (kapo ${n}. perdede mi?), ona göre karşılaştırdım.`,tunedLow:n=>`Gitarın parçadan ${n} perde daha kalın çıktı (akort düşük mü?), ona göre karşılaştırdım.`,capoOff:'Kaposuz çaldın, bu yüzden kaposuz karşılaştırdım ve kapo ayarını kapattım.',tempoNote:b=>`Yaklaşık dakikada ${b} tık hızında çaldın; senin hızını takip ettim.`,tuneOff:c=>`Gitarın yaklaşık ${Math.abs(c)} cent ${c>0?'tiz':'pes'} (akortsuz${c>0?' ya da kapo 1. perdede':''}). Önce akort aletiyle akort et; şimdilik duyulduğu gibi karşılaştırdım.`,noisy:'Arkada çok gürültü vardı (televizyon, sokak?). Sonuç daha az kesin olabilir: sessiz bir odada kaydet.',tUp:'düşük: teli ger (burguyu sık)',tDown:'yüksek: teli gevşet',tOk:'akortlu',tFar:'çok uzak: yavaşça çevir ve tekrar çal',
  allGood:'Her şey doğruydu! Dakikada 10 tık daha hızlı tekrar dene.',
  analysing:'Kayıt analiz ediliyor…',anRead:mb=>`Dosya okunuyor (${mb} MB)…`,anDecode:'Ses hazırlanıyor…',anCalc:'Analiz ediliyor…',liveAn:'Video dinleniyor…',left:t=>`yaklaşık ${t} kaldı`,passed:t=>`${t} geçti`,cancel:'İptal',cancelled:'Analiz iptal edildi.',tapAn:'Analizi başlat',noGuitar:'Bu kayıtta gitar duyamıyorum.',
  fileDone:(n,b,s)=>`Bitti: ${n} bölüm dakikada ${b} tık hızında karşılaştırıldı; kaydın ${s}. saniyesinden başlayarak.`,fileErr:'Bu dosyayı okuyamıyorum. mp3, wav veya m4a dene.',
@@ -513,7 +513,7 @@ function strike(st,dir){
  pk.style.transition='transform .14s ease-in, opacity .4s .2s';pk.style.transform=`translateY(${y1}px)${up?' scaleY(-1)':''}`;pk.style.opacity=0;
 }
 function dial(n,v){const a=(-135+v*27)*Math.PI/180;return `<div class="dial"><svg viewBox="0 0 60 60" width="56" height="56" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="var(--wood)"/><circle cx="30" cy="30" r="24" fill="none" stroke="var(--line)" stroke-width="3"/><line x1="30" y1="30" x2="${30+18*Math.sin(a)}" y2="${30-18*Math.cos(a)}" stroke="var(--acc)" stroke-width="4" stroke-linecap="round"/></svg><b>${v}</b><span>${n}</span>${T('knob')[n]}</div>`;}
-function setSpeed(){bpm=song.bpm*pct/100;$('speedv').textContent=lang==='tr'?'%'+pct:pct+'%';if($('mtSpeed')){$('mtSpeed').value=pct;$('mtSpeedV').textContent=lang==='tr'?'%'+pct:pct+'%';}$('bpmv').textContent=T('perMin')(Math.round(bpm*10)/10);}
+function setSpeed(){bpm=song.bpm*pct/100;$('speedv').textContent=lang==='tr'?'%'+pct:pct+'%';if($('mtSpeed')){$('mtSpeed').value=pct;$('mtSpeedV').textContent=lang==='tr'?'%'+pct:pct+'%';}$('bpmv').textContent=T('perMin')(Math.round(bpm));}
 const label=s=>s.t==='c'?s.n:s.n+(Math.floor(s.m/12)-1);
 
 function applyLang(){
@@ -576,7 +576,7 @@ function renderResults(judged){
  const advice=x=>{const s=x.s,r=x.r,where=`${T('part')} ${x.i+1} (${L2(s.sec)}, ${label(s)})`;
   if(r.st==='stil')return `<b>${where}:</b> ${T('silent')}`;
   if(r.st==='laat')return `<b>${where}:</b> ${T('late')}`;
-  return `<b>${where}:</b> ${T('wrong')(r.heard||T('other'),label(s))} ${tipOf(s)}`;};
+  return `<b>${where}:</b> ${r.heard?T('wrong')(r.heard,label(s)):T('wrongU')(label(s))} ${tipOf(s)}`;};
  $('resbody').innerHTML=`<div class="score"><div><b>${pct}%</b>${S[0]}</div><div><b style="color:var(--ok)">${c.goed}</b>${S[1]}</div><div><b style="color:var(--late)">${c.laat}</b>${S[2]}</div><div><b style="color:var(--bad)">${c.fout}</b>${S[3]}</div><div><b>${c.stil}</b>${S[4]}</div></div>`+
   (items.length?`<ul id="mist">${items.map(x=>`<li class="${x.r.st}">${advice(x)}</li>`).join('')}</ul>`:`<p>${T('allGood')}</p>`);
 }
@@ -592,9 +592,9 @@ function rms(b){let s=0;for(let i=0;i<b.length;i++)s+=b[i]*b[i];return Math.sqrt
 function chroma(buf,sr){
  for(let i=0;i<N;i++){RE[i]=buf[i]*win[i];IM[i]=0;}fft(RE,IM);
  const mag=new Float32Array(N/2);for(let k=1;k<N/2;k++)mag[k]=Math.hypot(RE[k],IM[k]);
- const ch=new Float32Array(12),k0=Math.ceil(75*N/sr),k1=Math.floor(1800*N/sr);
- for(let k=k0;k<=k1;k++){if(mag[k]<mag[k-1]||mag[k]<mag[k+1])continue;const m=69+12*Math.log2(k*sr/N/440),r=Math.round(m);if(Math.abs(m-r)>.4)continue;ch[((r%12)+12)%12]+=Math.sqrt(mag[k]);}
- return ch;
+ const ch=new Float32Array(12),k0=Math.ceil(75*N/sr),k1=Math.floor(1800*N/sr);let dw=0,W=0;
+ for(let k=k0;k<=k1;k++){if(mag[k]<mag[k-1]||mag[k]<mag[k+1])continue;const fk=k+(mag[k+1]-mag[k-1])/(2*(2*mag[k]-mag[k-1]-mag[k+1])||1)*.5,m=69+12*Math.log2(fk*sr/N/440),r=Math.round(m);if(Math.abs(m-r)>.4)continue;const w=Math.sqrt(mag[k]);ch[((r%12)+12)%12]+=w;dw+=w*(m-r);W+=w;}
+ ch.dev=W?dw/W:0;return ch;
 }
 function bestChord(ch){let n2=0;for(const x of ch)n2+=x*x;n2=Math.sqrt(n2)||1;const sims={};let best=null,bv=-1;
  for(const k in TPL){const t=TPL[k];const s=(ch[t[0]]*1.2+ch[t[1]]+ch[t[2]])/(n2*Math.sqrt(1.44+2));sims[k]=s;if(s>bv){bv=s;best=k;}}return{best,bv,sims};}
@@ -607,15 +607,10 @@ function yin(buf,sr){
 }
 function judgeFrame(step,buf,sr){
  if(rms(buf)<.008)return null;
- if(step.t==='c'){const r=bestChord(chroma(buf,sr));const ok=r.sims[step.n]>=r.bv-.03&&r.sims[step.n]>.45;return{ok,heard:r.best};}
- const f=yin(buf,sr);if(!f)return{ok:false,heard:null};const m=Math.round(69+12*Math.log2(f/440));return{ok:((m%12)+12)%12===step.m%12,heard:NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1)};
+ if(step.t==='c'){const r=bestChord(chroma(buf,sr));const ok=r.sims[step.n]>=r.bv-.03&&r.sims[step.n]>.45;return{ok,heard:r.best,bv:r.bv};}
+ const f=yin(buf,sr);if(!f)return{ok:false,heard:null};const m=Math.round(69+12*Math.log2(f/440));return{bv:1,ok:((m%12)+12)%12===step.m%12,heard:NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1)};
 }
-function finalize(frames){
- const v=frames.filter(f=>f.j);if(v.length<3)return{st:'stil'};
- const ok=v.filter(f=>f.j.ok);if(ok.length/v.length>=.5)return{st:ok[0].p>.6?'laat':'goed'};
- const cnt={};v.forEach(f=>{if(f.j.heard)cnt[f.j.heard]=(cnt[f.j.heard]||0)+1;});const heard=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return{st:'fout',heard};
-}
-
+function finalize(frames,beats){beats=beats||4;const lag=.1*bpm/60;return verdict(frames.map(f=>({b:Math.max(0,f.p*beats-lag),j:f.j})),beats);}
 
 
 /* ---------- live play ---------- */
@@ -642,7 +637,7 @@ function strum(st,t,first,dir,acc){const c=capoShift();if(st.t==='n'){if(first)p
 const capoShift=()=>song.capo&&$('capo').checked?song.capo:0;
 function judge2(step,buf,sr){const c=capoShift();if(!c)return judgeFrame(step,buf,sr);
  if(rms(buf)<.008)return null;
- if(step.t==='c'){const ch=chroma(buf,sr),r2=new Float32Array(12);for(let i=0;i<12;i++)r2[i]=ch[(i+c)%12];const r=bestChord(r2);return{ok:r.sims[step.n]>=r.bv-.03&&r.sims[step.n]>.45,heard:r.best};}
+ if(step.t==='c'){const ch=chroma(buf,sr),r2=new Float32Array(12);for(let i=0;i<12;i++)r2[i]=ch[(i+c)%12];const r=bestChord(r2);return{ok:r.sims[step.n]>=r.bv-.03&&r.sims[step.n]>.45,heard:r.best,bv:r.bv};}
  return judgeFrame({...step,m:step.m+c},buf,sr);}
 SONGS.forEach(sg=>{sg.steps.forEach(st=>st.b0=st.b);try{const o=JSON.parse(localStorage.getItem('gc-len-'+sg.id)||'null');if(Array.isArray(o)&&o.length===sg.steps.length)o.forEach((b,i)=>{if(b>=1&&b<=32)sg.steps[i].b=b;});}catch(e){}});
 function lenUI(){const k=cur>=0&&cur<song.steps.length?cur:0;$('lenV').textContent=T('lenN')(song.steps[k].b);$('lenRow').hidden=!!run;}
@@ -707,14 +702,14 @@ async function start(listen){
  const iv=mic?setInterval(()=>{const tb=TB();an.getFloatTimeDomainData(buf);const i=cur;
   const s=song.steps[i]||song.steps[0];const j=judge2(s,buf,ctx.sampleRate);
   const H=$('hear');H.textContent=j?(j.heard||'?'):'–';H.className='hear '+(j?(j.ok?'ok':'bad'):'');
-  if(i>=0&&i<song.steps.length){const p=(tb-starts[i])/s.b;if(p>.15&&p<.95)frames[i].push({p,j});}},100):0;
+  if(i>=0&&i<song.steps.length){const p=(tb-starts[i])/s.b;if(p>.02&&p<.97)frames[i].push({p,j});}},100):0;
  const tick=()=>{const tb=TB();
   run.tb=tb;moveLane(tb);if(LPI.length)lpUpdate(Math.max(0,tb));
   if(sfActive()&&!au.paused&&ctx.currentTime-(run.ac||0)>1){run.ac=ctx.currentTime;const want=songAt(tb);if(want>=0&&Math.abs(au.currentTime-want)>.08)au.currentTime=want+.02;}
   const cdn=tb<base?Math.min(song.bpb,Math.ceil(base-tb)):0,ck=cdn>3?4:cdn;if(ck!==run.cdn){run.cdn=ck;$('cd').innerHTML=cdn>3?`<b class="go" style="font-size:clamp(54px,11vw,120px)">${T('countdown')}</b>`:cdn?`<b>${cdn}</b>`:`<b class="go">${T('go')}</b>`;$('cd').classList.add('on');if(!cdn)setTimeout(()=>{if(!run||run.cdn===0)$('cd').classList.remove('on');},650);}
   if(tb<base){if(run.pre!==1){run.pre=1;renderStage(stepAt(base),-1);}renderStageBeats(-1);run.raf=requestAnimationFrame(tick);return;}
   let i=starts.findIndex((s,k)=>tb>=s&&tb<s+song.steps[k].b);if(tb>=total)i=song.steps.length;
-  if(i!==cur){if(cur>=0&&mic)res[cur]=finalize(frames[cur]);cur=i;if(i<song.steps.length)renderStage(i,0);save(i<song.steps.length?i:0);renderTL();}
+  if(i!==cur){if(cur>=0&&mic)res[cur]=finalize(frames[cur],song.steps[cur].b);cur=i;if(i<song.steps.length)renderStage(i,0);save(i<song.steps.length?i:0);renderTL();}
   if(i>=song.steps.length){stop(false);lastJudged=mic;renderResults(mic);save(0);return;}
   const B=Math.floor(tb),E8=Math.floor(tb*2);if(E8!==run.e8){run.e8=E8;const st=song.steps[i],P=getPat();
    if(!P){if(B===starts[i]&&E8%2===0)strike(st,'D');}else{const pos=((E8%(song.bpb*2))+song.bpb*2)%(song.bpb*2),ch=P[pos];if(ch==='D'||ch==='U')strike(st,ch);renderPat(pos);}}
@@ -731,16 +726,78 @@ function stop(silent){
 }
 
 /* ---------- recording ---------- */
-function judgeFeat(step,x){if(!x||x.r<.008)return null;const c=capoShift();
- if(step.t==='c'){const r2=new Float32Array(12);for(let i=0;i<12;i++)r2[i]=x.ch[(i+c)%12];const r=bestChord(r2);return{ok:r.sims[step.n]>=r.bv-.03&&r.sims[step.n]>.45,heard:r.best};}
- if(!x.f0)return{ok:false,heard:null};const m=Math.round(69+12*Math.log2(x.f0/440)),want=step.m+c;return{ok:((m%12)+12)%12===((want%12)+12)%12,heard:NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1)};}
-function scoreFeatures(F){
- const on=F.find(x=>x.r>.02);if(!on){$('fmsg').textContent=T('noGuitar');return;}
- const spb=60/bpm;let acc=0;res=song.steps.map(s=>{const st=on.t+acc*spb,d=s.b*spb,fr=[];
-  for(const x of F){if(x.t<st+.15*d||x.t>st+.95*d)continue;fr.push({p:(x.t-st)/d,j:judgeFeat(s,x)});}
-  acc+=s.b;return finalize(fr);});
+/* ---------- recording analysis v2: follows the player's tempo, finds the capo, honest late / not heard ---------- */
+function onsetFromSamples(d,sr){const h=Math.max(1,Math.round(sr*.01)),n=Math.floor(d.length/h),E=new Float32Array(n),O=new Float32Array(n);
+ for(let i=0;i<n;i++){let s=0;const a=i*h;for(let k=a+1;k<a+h;k++){const x=d[k]-d[k-1];s+=x*x;}E[i]=Math.log(1e-10+s/h);}
+ for(let i=3;i<n;i++){const m=(E[i-1]+E[i-2]+E[i-3])/3;O[i]=Math.max(0,E[i]-m);}return{h:h/sr,v:O};}
+function onsetFromFrames(F){if(F.length<4)return{h:.1,v:new Float32Array(0)};const h=(F[F.length-1].t-F[0].t)/(F.length-1)||.1,O=new Float32Array(F.length);
+ for(let i=1;i<F.length;i++)O[i]=Math.max(0,Math.log(1e-6+F[i].r)-Math.log(1e-6+F[i-1].r));return{h,v:O,t0:F[0].t,coarse:true};}
+function onsetPeaks(O){const v=O.v,t0=O.t0||0,w=Math.max(1,Math.round(.05/O.h)),pk=[];
+ for(let i=1;i<v.length-1;i++){if(v[i]<=0)continue;let m=true;for(let k=Math.max(0,i-w);k<=Math.min(v.length-1,i+w);k++)if(v[k]>v[i]||(v[k]===v[i]&&k<i)){m=false;break;}if(m)pk.push({t:t0+i*O.h,s:v[i]});}
+ const q=pk.map(p=>p.s).sort((a,b)=>a-b),Q=f=>q.length?q[Math.min(q.length-1,Math.floor(q.length*f))]:0,thr=Math.max(.25*Q(.97),4*Q(.5));return pk.filter(p=>p.s>=thr);}
+function trackBeats(O,P0){const v=O.v,n=v.length,t0=O.t0||0;if(n<10)return null;let m=0,s=0;for(const x of v){m+=x;}m/=n;for(const x of v)s+=(x-m)*(x-m);s=Math.sqrt(s/n)||1;
+ const o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=v[i]/s;
+ const p0=P0/O.h;let bestP=p0,bv=-1;for(let P=Math.max(2,Math.round(p0*.8));P<=Math.round(p0*1.25);P++){let ac=0;for(let i=0;i+P<n;i++)ac+=o[i]*o[i+P];ac*=Math.exp(-.5*Math.pow(Math.log2(P/p0)/.15,2));if(ac>bv){bv=ac;bestP=P;}}
+ const P=bestP,lo=Math.max(1,Math.round(P*.77)),hi=Math.round(P*1.3),sc=new Float32Array(n),bk=new Int32Array(n).fill(-1);
+ for(let i=0;i<n;i++){let b=0,bj=-1;for(let j=i-hi;j<=i-lo;j++){if(j<0)continue;const l=Math.log((i-j)/P),c=sc[j]-100*l*l;if(c>b){b=c;bj=j;}}sc[i]=o[i]+b;bk[i]=bj;}
+ let e=n-1,ev=-1e9;for(let i=Math.max(0,n-hi);i<n;i++)if(sc[i]>ev){ev=sc[i];e=i;}
+ const B=[];for(let i=e;i>=0;i=bk[i])B.push(t0+i*O.h);B.reverse();return{B,P:P*O.h};}
+function beatFn(B){const n=B.length,last=n>4?(B[n-1]-B[n-5])/4:(n>1?B[n-1]-B[n-2]:.5);
+ return x=>{if(x<=0)return B[0]+x*(n>1?B[1]-B[0]:last);if(x>=n-1)return B[n-1]+(x-(n-1))*last;const i=Math.floor(x),f=x-i;return B[i]+f*(B[i+1]-B[i]);};}
+function gridFn(t,p){return x=>t+x*p;}
+function chordJudge(step,ch,c,nch){if(!ch)return null;const r2=new Float32Array(12);for(let i=0;i<12;i++)r2[i]=Math.max(0,ch[((i+c)%12+12)%12]-(nch?nch[((i+c)%12+12)%12]:0));
+ const r=bestChord(r2);return{ok:r.sims[step.n]>=r.bv-.03&&r.sims[step.n]>.45,heard:r.best,bv:r.bv};}
+function noteJudge(step,x,c){if(!x.f0)return{ok:false,heard:null,bv:0};const m=Math.round(69+12*Math.log2(x.f0/440)),want=step.m+c;return{ok:((m%12)+12)%12===((want%12)+12)%12,heard:NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1),bv:1};}
+function judgeFeatC(step,x,c,nch){if(!x||x.r<.008)return null;return step.t==='c'?chordJudge(step,x.ch,c,nch):noteJudge(step,x,c);}
+/* verdict for one part from frames [{b: beats since the part started, j}] */
+function verdict(fr,beats,hasOnset){const v=fr.filter(f=>f.j);
+ if(hasOnset===false||v.length<3)return{st:'stil'};
+ let first=-1;for(let i=0;i+1<v.length;i++)if(v[i].j.ok&&v[i+1].j.ok){first=i;break;}
+ if(first<0&&v.length&&v[v.length-1].j.ok&&v.length<4)first=v.length-1;
+ if(first>=0){const rest=v.slice(first),okf=rest.filter(f=>f.j.ok).length/rest.length,del=v[first].b,tail=v.filter(f=>f.b>beats*.5),tailOk=tail.length?tail.filter(f=>f.j.ok).length/tail.length:okf;
+  if(okf>=.5&&tailOk>=.4){if(del<Math.min(1.25,beats*.5))return{st:'goed'};if(del<=beats-.4)return{st:'laat',d:Math.round(del*10)/10};}}
+ const bad=v.filter(f=>!f.j.ok),cnt={},bvs={};bad.forEach(f=>{const h=f.j.heard;if(h){cnt[h]=(cnt[h]||0)+1;bvs[h]=(bvs[h]||0)+(f.j.bv||0);}});
+ const h=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],sure=h&&cnt[h]>=Math.max(3,bad.length*.6)&&bvs[h]/cnt[h]>.72;return{st:'fout',heard:sure?h:null};}
+function scoreFeatures(F,O){
+ const fr=F.filter(x=>x.ch||x.f0);if(!F.some(x=>x.r>.02)){$('fmsg').textContent=T('noGuitar');return;}
+ const isN=song.steps[0].t==='n',P0=60/bpm,cen=x=>x.t+(x.w||0);O=O||onsetFromFrames(F);
+ const pk=onsetPeaks(O),firstOn=(pk.find(p=>F.some(x=>x.r>.02&&Math.abs(cen(x)-p.t)<.6))||pk[0]||{t:F.find(x=>x.r>.02).t}).t;
+ /* background noise: quiet frames before the first strum */
+ const lead=F.filter(x=>cen(x)<firstOn-.25&&x.ch).sort((a,b)=>a.r-b.r),qn=lead.slice(0,Math.max(0,Math.ceil(lead.length*.5)));
+ let nch=null,noisy=false;const gr=F.filter(x=>cen(x)>firstOn&&x.r>.008).map(x=>x.r).sort((a,b)=>a-b),gmed=gr.length?gr[gr.length>>1]:0;
+ if(qn.length>=4&&!isN){nch=new Float32Array(12);qn.forEach(x=>{for(let i=0;i<12;i++)nch[i]+=x.ch[i]/qn.length;});const nr=qn.reduce((a,x)=>a+x.r,0)/qn.length;noisy=gmed>0&&nr>gmed*.2;if(nr<gmed*.03)nch=null;}
+ /* frame lookup */
+ const ts=F.map(cen),idx=t=>{let a=0,b=ts.length;while(a<b){const m=(a+b)>>1;if(ts[m]<t)a=m+1;else b=m;}return a;};
+ const shifts=isN?[0,1,2,3,4,5,-1,-2]:[0,1,2,3,4,5,-1,-2],cur0=capoShift(),J={};
+ const jud=(k,i,c)=>{const key=k+'|'+i+'|'+c;if(key in J)return J[key];return J[key]=judgeFeatC(song.steps[k],F[i],c,nch);};
+ const acc=[];let a0=0;song.steps.forEach(s=>{acc.push(a0);a0+=s.b;});
+ const fit=(bt,c)=>{let sc=0;for(let k=0;k<song.steps.length;k++){const s=song.steps[k],st=bt(acc[k]),en=bt(acc[k]+s.b),d=en-st;let ok=0,n=0;
+   const pb=d/s.b;for(let i=idx(st+Math.min(.35*pb,.3*d));i<F.length&&ts[i]<=en-.1*pb;i++){const j=jud(k,i,c);if(!j)continue;n++;if(j.ok)ok++;}sc+=n?s.b*ok/n:0;}return sc;};
+ /* candidates: tracked beats from several start beats, plus straight grids from the first onsets */
+ const cands=[];const tb=trackBeats(O,P0);
+ if(tb&&tb.B.length>4){const B=tb.B,fb=beatFn(B);for(let j=0;j<B.length&&B[j]<firstOn+4;j++)if(B[j]>=firstOn-.35)cands.push({bt:x=>fb(x+j),kind:'beat',p:tb.P});}
+ const ons=pk.filter(p=>p.t>=firstOn-.05&&p.t<firstOn+4).slice(0,6);if(!ons.length)ons.push({t:firstOn});
+ for(const o of ons){cands.push({bt:gridFn(o.t-.02,P0),kind:'grid',p:P0});if(tb)cands.push({bt:gridFn(o.t-.02,tb.P),kind:'grid',p:tb.P});}
+ let best=null;const bestBy={},all={};
+ for(const c of shifts){all[c]=[];for(const cd of cands){const s=fit(cd.bt,c);all[c].push({s,cd,c});if(!bestBy[c]||s>bestBy[c].s)bestBy[c]={s,cd,c};}}
+ /* players start on time and drift later, not the other way round: of the alignments that fit almost as well, take the earliest start */
+ for(const c of shifts){const m=bestBy[c].s;bestBy[c]=all[c].filter(x=>x.s>=m*.92).sort((a,b)=>a.cd.bt(0)-b.cd.bt(0)||b.s-a.s)[0];bestBy[c].s=m;}
+ const tot=song.steps.reduce((a,s)=>a+s.b,0);best=bestBy[cur0]||bestBy[0];
+ for(const c of shifts){const b=bestBy[c];if(b&&c!==best.c&&b.s>best.s*1.25+tot*.06)best=b;}
+ const c=best.c,bt=best.cd.bt;
+ /* judge every part */
+ res=song.steps.map((s,k)=>{const st=bt(acc[k]),en=bt(acc[k]+s.b),spbL=(en-st)/s.b,list=[];
+  for(let i=idx(st-.02);i<F.length&&ts[i]<en-.02;i++){const b=(ts[i]-st-.12)/spbL;list.push({b:Math.max(0,b),j:jud(k,i,c)});}
+  const hasOn=O.coarse?undefined:pk.some(p=>p.t>=st-.06&&p.t<en-.1*spbL);return verdict(list,s.b,hasOn);});
+ /* capo checkbox follows what was heard */
+ let note='';const used=F.filter(x=>x.ch&&x.r>.02),dv=used.length?used.reduce((a,x)=>a+x.r*(x.ch.dev||0),0)/used.reduce((a,x)=>a+x.r,0):0,cents=Math.round(100*(c-cur0+dv));
+ if(c!==cur0){if(song.capo&&(c===song.capo||c===0)){$('capo').checked=c===song.capo;}
+  note=' '+(Math.abs(c-cur0)===1?T('tuneOff')(cents):c>cur0?T('capoAuto')(c-cur0):c<cur0&&c!==0?T('tunedLow')(cur0-c):T('capoOff'));}
+ else if(!isN&&Math.abs(cents)>=30)note=' '+T('tuneOff')(cents);
+ const played=60/(best.cd.p||P0);if(Math.abs(played-bpm)/bpm>.03)note+=' '+T('tempoNote')(Math.round(played*(best.cd.kind==='beat'?1:1)));
+ if(noisy)note+=' '+T('noisy');
  cur=-1;lastJudged=true;renderTL();renderResults(true);save();
- $('fmsg').textContent=T('fileDone')(song.steps.length,bpm,on.t.toFixed(1));if(isMob())goView('res');else $('res').scrollIntoView({behavior:'smooth'});}
+ $('fmsg').textContent=T('fileDone')(song.steps.length,Math.round(bpm),bt(0).toFixed(1))+note;if(isMob())goView('res');else $('res').scrollIntoView({behavior:'smooth'});}
 const fmtT=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');};
 let AN=null;
 function progUI(){const m=$('fmsg');m.innerHTML='';const w=document.createElement('div');w.className='prog';
@@ -763,7 +820,7 @@ function liveAnalyse(f,P){return new Promise(async(ok,no)=>{
  P.onCancel=()=>{clean();no(new Error('cancel'));};
  v.addEventListener('ended',()=>{clean();ok(F);});v.addEventListener('error',()=>{clean();no(new Error('media'));});
  const run=async()=>{await ctx.resume();v.playbackRate=2;await v.play();P.set(T('liveAn'),0,null);
-  iv=setInterval(()=>{if(v.paused)return;a2.getFloatTimeDomainData(b);const r=rms(b);F.push({t:v.currentTime,r,ch:r>.008?chroma(b,sr):null,f0:r>.008&&song.steps[0].t==='n'?yin(b,sr):0});
+  iv=setInterval(()=>{if(v.paused)return;a2.getFloatTimeDomainData(b);const r=rms(b);F.push({t:v.currentTime,w:-N/2/sr*(v.playbackRate||1),r,ch:r>.008?chroma(b,sr):null,f0:r>.008&&song.steps[0].t==='n'?yin(b,sr):0});
    if(v.duration&&isFinite(v.duration))P.set(T('liveAn'),Math.min(99,Math.round(100*v.currentTime/v.duration)),(v.duration-v.currentTime)/(v.playbackRate||1));},100);};
  try{await run();}catch(e){const btn=document.createElement('button');btn.className='go';btn.textContent=T('tapAn');$('fmsg').prepend(btn);
   btn.addEventListener('click',()=>{btn.remove();run().catch(no);},{once:true});}
@@ -773,15 +830,15 @@ $('file').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;
  if(AN){AN.cancel=true;AN.end();}const P=progUI();AN=P;
  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{});
- const finish=F=>{P.end();if(P.cancel){$('fmsg').textContent=T('cancelled');return;}scoreFeatures(F);};
+ const finish=(F,O)=>{P.end();if(P.cancel){$('fmsg').textContent=T('cancelled');return;}scoreFeatures(F,O);};
  let ab=null;
  try{P.set(T('anRead')((f.size/1048576).toFixed(1)),null,null);const buf=await f.arrayBuffer();if(P.cancel)throw 0;
   P.set(T('anDecode'),null,null);ab=await withTimeout(ctx.decodeAudioData(buf),20000);}catch(err){ab=null;}
  if(P.cancel){P.end();$('fmsg').textContent=T('cancelled');return;}
  if(ab){const sr=ab.sampleRate,d=ab.getChannelData(0),F=[],hop=Math.floor(sr*.05),total=Math.max(1,Math.floor((d.length-N)/hop)),tc=performance.now();let n=0;
-  for(let i=0;i+N<d.length;i+=hop){const seg=d.subarray(i,i+N),r=rms(seg);F.push({t:i/sr,r,ch:r>.008?chroma(seg,sr):null,f0:r>.008&&song.steps[0].t==='n'?yin(seg,sr):0});
+  for(let i=0;i+N<d.length;i+=hop){const seg=d.subarray(i,i+N),r=rms(seg);F.push({t:i/sr,w:N/2/sr,r,ch:r>.008?chroma(seg,sr):null,f0:r>.008&&song.steps[0].t==='n'?yin(seg,sr):0});
    if(++n%150===0){if(P.cancel){P.end();$('fmsg').textContent=T('cancelled');return;}const pc=n/total,el=(performance.now()-tc)/1000;P.set(T('anCalc'),Math.round(pc*100),pc>0.02?el/pc-el:null);await new Promise(r=>setTimeout(r,0));}}
-  finish(F);return;}
+  P.set(T('anCalc'),99,null);await new Promise(r=>setTimeout(r,0));finish(F,onsetFromSamples(d,sr));return;}
  try{const F=await liveAnalyse(f,P);finish(F);}catch(err){P.end();$('fmsg').textContent=P.cancel?T('cancelled'):T('fileErr');}
  e.target.value='';
 });
@@ -792,11 +849,15 @@ $('tune').addEventListener('click',async()=>{
  if(tuning){clearInterval(tuning);tuning=null;$('tune').textContent=T('tuneB');return;}
  if(!await getMic()){$('tcent').textContent=T('tunerBlocked');return;}
  $('tune').textContent=T('tuneStop');
- tuning=setInterval(()=>{an.getFloatTimeDomainData(buf);if(rms(buf)<.008)return;const f=yin(buf,ctx.sampleRate);if(!f)return;
-  const m=69+12*Math.log2(f/440),r=Math.round(m),c=Math.round((m-r)*100);
-  $('tnote').textContent=NAMES[((r%12)+12)%12]+(Math.floor(r/12)-1);$('tcent').textContent=`${f.toFixed(1)} Hz · ${c>0?'+':''}${c} cent`;
-  $('tneedle').style.transform=`translateX(${c*2}px)`;$('tneedle').style.background=Math.abs(c)<6?'var(--ok)':'var(--acc)';
-  const near=STR.reduce((a,s)=>Math.abs(s[1]-m)<Math.abs(a[1]-m)?s:a);[...$('strs').children].forEach((e,k)=>e.classList.toggle('on',STR[k]===near));},120);
+ const hist=[];
+ tuning=setInterval(()=>{an.getFloatTimeDomainData(buf);if(rms(buf)<.008){hist.length=0;return;}let f=yin(buf,ctx.sampleRate);if(!f)return;
+  hist.push(f);if(hist.length>7)hist.shift();if(hist.length<3)return;f=[...hist].sort((x,y)=>x-y)[hist.length>>1];
+  const m=69+12*Math.log2(f/440),near=STR.reduce((a,s)=>Math.abs(s[1]-m)<Math.abs(a[1]-m)?s:a),c=Math.round((m-near[1])*100);
+  $('tnote').textContent=near[0];
+  const w=Math.abs(c)<6?T('tOk'):Math.abs(c)>120?T('tFar'):c<0?'↑ '+T('tUp'):'↓ '+T('tDown');
+  $('tcent').textContent=`${f.toFixed(1)} Hz · ${c>0?'+':''}${c} cent · ${w}`;
+  $('tneedle').style.transform=`translateX(${Math.max(-100,Math.min(100,c*2))}px)`;$('tneedle').style.background=Math.abs(c)<6?'var(--ok)':'var(--acc)';
+  [...$('strs').children].forEach((e,k)=>e.classList.toggle('on',STR[k]===near));},120);
 });
 
 /* ---------- controls ---------- */
