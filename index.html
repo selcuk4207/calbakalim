@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120b08);--ink:light-dark(#1d120c,#f6eee8);--mut:light-dark(#6d5d53,#a99a90);--line:light-dark(#e7ddd5,#3a2a22);--card:light-dark(#f6f1ec,#1c130e);--wood:#2e1a11;--wood2:#3f2518;--maple:#f0c987;--acc:#ff5533;--ok:#23b26d;--bad:#e8414b;--late:#f2a516}
+:root{color-scheme:light dark;--unsure:light-dark(#a85c00,#ffb44d);--bg:light-dark(#ffffff,#120b08);--ink:light-dark(#1d120c,#f6eee8);--mut:light-dark(#6d5d53,#a99a90);--line:light-dark(#e7ddd5,#3a2a22);--card:light-dark(#f6f1ec,#1c130e);--wood:#2e1a11;--wood2:#3f2518;--maple:#f0c987;--acc:#ff5533;--ok:#23b26d;--bad:#e8414b;--late:#f2a516}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -146,7 +146,7 @@ dt{color:var(--mut)}dd{margin:0;font-weight:500}
 #track{position:absolute;inset:0;will-change:transform}
 #track div{position:absolute;top:9px;bottom:9px;border-radius:8px;background:var(--wood2);border:2px solid #5a3826;display:flex;align-items:center;padding:0 10px;font:700 24px/1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden}
 #track div.cur{background:var(--acc);border-color:var(--acc);color:#fff}
-#track div.goed{border-color:var(--ok)}#track div.fout{border-color:var(--bad)}#track div.laat{border-color:var(--late)}
+#track div.goed{border-color:var(--ok)}#track div.fout{border-color:var(--bad)}#track div.laat{border-color:var(--late)}#track div.twijfel{border-color:#d98a1f;border-style:dashed}
 #lane.drag{cursor:grabbing}
 #playhead{position:absolute;top:0;bottom:0;left:18%;width:3px;background:#f6eee8;box-shadow:0 0 10px #f6eee8}
 #neck{margin-top:12px}
@@ -178,7 +178,7 @@ dt{color:var(--mut)}dd{margin:0;font-weight:500}
 .tl{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
 .tl span{cursor:pointer;min-width:44px;padding:6px 8px;border-radius:8px;background:var(--wood2);text-align:center;font-weight:600;font-size:14px;border:2px solid transparent}
 .tl .cur{border-color:#f6eee8}
-.tl .goed{background:var(--ok);color:#fff}.tl .fout{background:var(--bad);color:#fff}.tl .laat{background:var(--late);color:#1d120c}.tl .stil{background:#6b5547;color:#fff}
+.tl .goed{background:var(--ok);color:#fff}.tl .fout{background:var(--bad);color:#fff}.tl .laat{background:var(--late);color:#1d120c}.tl .stil{background:#6b5547;color:#fff}.tl .twijfel{background:#ffe9c7;color:#3a2413;outline:2px dashed #b86a00;outline-offset:-2px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 </style>
@@ -191,6 +191,12 @@ dt{color:var(--mut)}dd{margin:0;font-weight:500}
       <button id="stop" hidden data-t="stopB"></button>
       <button id="restart" hidden data-t="restartB"></button>
     </div>
+  </div>
+  <div id="liveBar">
+    <div class="lbt"><span class="lbr" data-t="lbRec"></span><b data-t="lbH"></b></div>
+    <p class="lbw" data-t="lbWhy"></p>
+    <div class="lbb"><button class="go" id="lbStart"></button><button id="lbFile" data-t="lbFile"></button></div>
+    <div class="lbs"><span class="pcstat" id="lbStat"></span><button id="lbCheck" class="lnk" data-t="pcOpenS"></button></div>
   </div>
   <details id="opts" open><summary data-t="optsH"></summary>
   <div class="songf">
@@ -211,6 +217,7 @@ dt{color:var(--mut)}dd{margin:0;font-weight:500}
   </details>
   </details>
   <p id="msg" class="mut"></p>
+  <div id="trBan" hidden aria-live="polite"></div>
   <div id="lane"><div id="track"></div><div id="playhead"></div></div>
   <div id="neckw"><div id="neck"></div><div id="cd" aria-live="assertive"></div></div>
   <div class="hands"><div id="fingers"></div><div id="hands2" class="mut"></div></div>
@@ -229,7 +236,9 @@ dt{color:var(--mut)}dd{margin:0;font-weight:500}
 .score div b{display:block;font:700 44px/1 "Barlow Condensed",sans-serif}
 #mist{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 #mist li{background:var(--card);border-radius:12px;padding:12px 14px;border-left:6px solid var(--bad)}
-#mist li.laat{border-left-color:var(--late)}
+.strsum{margin-top:12px}
+#mist li.laat{border-left-color:var(--late)}#mist li.twijfel{border-left-color:var(--unsure);border-left-style:dashed}
+#mist .again{margin-top:8px;min-height:44px}
 </style>
 <section id="res" data-v="res"><div class="w">
   <h2 data-t="resH"></h2>
@@ -255,6 +264,16 @@ dt{color:var(--mut)}dd{margin:0;font-weight:500}
 input[type=file]{max-width:100%}
 #gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px 24px;margin:12px 0 0}
 #gloss div b{display:block}
+.trbox{margin-top:18px}.trbox:not([open])>:not(summary){display:none}.trbox>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.trbox h4{margin:14px 0 6px;font-size:17px}.trg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px 14px;margin:10px 0}
+.trg label,.trn{display:grid;gap:4px;font-size:15px;font-weight:600}.trg input,.trn input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+#trPlan{margin:0;padding-left:24px;display:grid;gap:2px;font-size:15px}#trPlan li.wrong{color:var(--bad)}#trPlan li.silent{color:var(--mut)}#trPlan li.late{color:light-dark(#9a6500,var(--late))}
+#trPartW[hidden],#trAltW[hidden],#trReview[hidden]{display:none}#trMsg{font-weight:600;margin:10px 0 0}#trMsg:empty{display:none}
+#trReview{border-top:1px solid var(--line);margin-top:14px}#trAudio{width:100%;margin:6px 0 10px}
+.trrow{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:4px 6px;border-radius:8px}.trrow.chg{background:light-dark(#fff1d6,#3a2a10)}.trrow select{min-height:44px;font-size:15px}.trrow .tra[hidden]{display:none}
+@media (max-width:520px){.trrow{grid-template-columns:1fr 1fr;padding:2px 6px}.trrow .tra{grid-column:2}}
+.trl{padding-left:22px;display:grid;gap:8px}.trl li{font-size:15px}.trl .btns{margin-top:4px;gap:6px}
+#trBan{background:var(--bad);color:#fff;border-radius:10px;padding:8px 12px;margin-top:8px;font-weight:600;font-size:16px;line-height:1.3}#trBan[hidden]{display:none}
 </style>
 <section id="tools" data-v="tools"><div class="w sg">
   <div class="box" id="tuner"><h3 data-t="tunerH"></h3>
@@ -264,13 +283,41 @@ input[type=file]{max-width:100%}
     <div class="strs" id="strs"></div>
     <p><button id="tune" class="go" data-t="tuneB"></button></p>
   </div>
-  <div class="box"><h3 data-t="recH"></h3>
+  <div class="box" id="inBox"><h3 data-t="inH"></h3>
+    <p class="mut" style="margin-top:0" data-t="inP"></p>
+    <div class="inrow"><label for="inDev" data-t="inL"></label><select id="inDev"></select><button id="inRef" data-t="inRef"></button></div>
+    <p id="inMsg" class="mut" style="margin-bottom:0"></p>
+  </div>
+  <div class="box" id="recBox"><h3 data-t="recH"></h3>
     <p class="mut" style="margin-top:0" data-t="recP"></p>
+    <div class="recpre"><p style="margin:0" data-t="recPre"></p><div class="lbs"><span class="pcstat" id="recStat"></span><button id="recCheck" data-t="pcOpen"></button></div></div>
     <input type="file" id="file" accept="audio/*,video/*">
     <p id="fmsg" class="mut"></p>
   </div>
 </div>
-<div class="w"><div class="box" style="margin-top:18px"><h3 data-t="glossH"></h3><div id="gloss"></div></div>
+<div class="w"><div class="box" style="margin-top:18px"><h3 data-t="glossH"></h3><div id="gloss"></div></div></div>
+<div class="w"><details class="box trbox" id="trBox"><summary data-t="trH"></summary>
+ <div id="trSetup"><p class="mut" data-t="trIntro"></p><p id="trSong"></p>
+  <div class="trg"><label><span data-t="trScriptL"></span><select id="trScript"></select></label>
+   <label id="trPartW"><span data-t="trPartL"></span><select id="trPart"></select></label>
+   <label id="trAltW"><span data-t="trAltL"></span><select id="trAlt"></select></label></div>
+  <h4 id="trPlanH"></h4><ol id="trPlan"></ol>
+  <div class="trg"><label><span data-t="trGuitarL"></span><select id="trGuitar"></select></label>
+   <label><span data-t="trRoomL"></span><select id="trRoom"></select></label>
+   <label><span data-t="trLevelL"></span><select id="trLevel"></select></label>
+   <label><span data-t="trPhoneL"></span><input id="trPhone" maxlength="60" autocomplete="off"></label>
+   <label><span data-t="trWhoL"></span><input id="trWho" maxlength="30" autocomplete="off"></label></div>
+  <label class="chk"><input type="checkbox" id="trHead"> <span data-t="trHeadL"></span></label>
+  <div class="btns"><button class="go" id="trGo" data-t="trGo"></button></div></div>
+ <p id="trMsg" aria-live="polite"></p>
+ <div id="trReview" hidden><h4 data-t="trRevH"></h4><p class="mut" data-t="trRevP"></p>
+  <audio id="trAudio" controls preload="none"></audio><div id="trRows"></div>
+  <label class="trn"><span data-t="trNoteL"></span><input id="trNote" maxlength="200" autocomplete="off"></label>
+  <div class="btns"><button class="go" id="trSave" data-t="trSave"></button><button id="trDiscard" data-t="trDiscard"></button></div></div>
+ <div id="trList"></div>
+ <div class="btns"><button id="trExport" data-t="trExport" hidden></button><button id="trShare" data-t="trShare" hidden></button><button id="trClear" data-t="trClear" hidden></button></div>
+</details></div>
+<div class="w">
 <p class="mut" style="font-size:13px" data-t="foot"></p></div>
 </section>
 
@@ -353,6 +400,60 @@ input[type=file]{max-width:100%}
  .sg{gap:12px}
 }
 </style>
+<style>
+#liveBar{margin-top:14px;background:var(--wood2);border:2px solid var(--acc);border-radius:14px;padding:12px 16px;display:grid;gap:8px}
+#liveBar.run{display:none}
+.lbt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lbt b{font:700 24px/1 "Barlow Condensed",sans-serif}
+.lbr{background:#c8321a;color:#fff;border-radius:20px;padding:2px 10px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.lbw{margin:0;font-size:15px}
+.lbb{display:flex;flex-wrap:wrap;gap:8px}
+#stage #lbStart{background:#c8321a;border-color:#c8321a;flex:1 1 200px;min-height:52px;font-size:18px}
+#stage #lbFile{flex:0 1 auto}
+.lbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.pcstat{font-weight:600;font-size:15px}
+.pcstat .ok{color:light-dark(#13804c,var(--ok))}.pcstat .warn{color:light-dark(#8a5300,var(--late))}.pcstat .bad{color:light-dark(#b3202a,var(--bad))}
+#stage .pcstat .warn{color:var(--late)}
+#stage .pcstat .ok{color:#5fe0a0}#stage .pcstat .bad{color:#ff8a90}
+#stage .lnk,.lnk{background:none!important;border:0!important;color:inherit;text-decoration:underline;padding:0 4px;font-weight:600}
+@media (min-width:761px){#lbStart{display:none}}
+@media (max-width:760px){#liveBar{margin-top:6px;padding:10px 12px;gap:6px}.lbt b{font-size:21px}.lbw{font-size:14px;line-height:1.35}
+ .lbb{flex-wrap:nowrap}#stage #lbFile{flex:0 1 38%;white-space:normal;line-height:1.15;font-size:14px;padding:4px 8px}.lbs{justify-content:space-between}.pcstat{font-size:14px}}
+.recpre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:grid;gap:8px}
+.inrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inrow select{flex:1 1 180px}
+.inrow label{min-height:44px;min-width:44px;display:inline-flex;align-items:center;font-weight:600}
+#pc{position:fixed;inset:0;z-index:60;background:rgba(10,6,4,.72);display:grid;place-items:center;padding:12px}
+#pc[hidden]{display:none}
+.pcc{background:var(--bg);color:var(--ink);border-radius:16px;width:min(560px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;padding:16px 18px 18px;box-shadow:0 16px 50px rgba(0,0,0,.5)}
+.pcc h3{font-size:26px}
+.pcsteps{display:flex;gap:6px;list-style:none;margin:10px 0 12px;padding:0}
+.pcsteps li{flex:1;text-align:center;font-size:14px;font-weight:600;padding:6px 4px;border-radius:8px;background:var(--card);color:var(--mut);border:2px solid transparent}
+.pcsteps li.on{border-color:var(--acc);color:var(--ink)}
+.pcsteps li.ok{background:var(--ok);color:#fff}.pcsteps li.warn{background:var(--late);color:#1d120c}.pcsteps li.bad{background:var(--bad);color:#fff}.pcsteps li.skip{text-decoration:line-through}
+#pcBody p{margin:0 0 10px}
+.pcstr{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+.pcstr span{display:grid;place-items:center;min-height:48px;border-radius:10px;border:2px solid var(--line);font:700 22px/1 "Barlow Condensed",sans-serif;text-align:center}
+.pcstr span small{display:block;font:600 11px/1.1 Barlow,sans-serif;color:var(--mut)}
+.pcstr span.ok{background:var(--ok);border-color:var(--ok);color:#fff}.pcstr span.ok small{color:#fff}
+.pcstr span.now{border-color:var(--acc)}
+.pcread{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pcread b{font:700 40px/1 "Barlow Condensed",sans-serif}
+.pcmsg{font-weight:600;padding:10px 12px;border-radius:10px;background:var(--card)}
+.pcmsg.ok{border-left:6px solid var(--ok)}.pcmsg.warn{border-left:6px solid var(--late)}.pcmsg.bad{border-left:6px solid var(--bad)}
+.pcbar{height:12px;border-radius:6px;background:var(--card);overflow:hidden;margin:8px 0;border:1px solid var(--line)}
+.pcbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .1s}
+.pcbar.lvl i{background:linear-gradient(90deg,var(--bad) 0 12%,var(--late) 12% 25%,var(--ok) 25% 88%,var(--bad) 88%)}
+#pcBtns{margin-top:12px}
+#pcBtns button{flex:1 1 auto}
+.pcc .xb{background:var(--card);color:var(--ink)}
+</style>
+<div id="pc" hidden role="dialog" aria-modal="true" aria-labelledby="pcH"><div class="pcc">
+  <div class="fh"><h3 id="pcH" data-t="pcH"></h3><button id="pcX" class="xb" aria-label="Close">×</button></div>
+  <ol class="pcsteps" id="pcSteps"></ol>
+  <div id="pcBody" aria-live="polite"></div>
+  <div class="btns" id="pcBtns"></div>
+</div></div>
 <nav id="mnav" aria-label="Menu">
  <button data-go="play"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span data-t="navPlay"></span></button>
  <button data-go="setup"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-t="navSetup"></span></button>
@@ -390,7 +491,8 @@ en:{title:'Çalbakalım',sub:'Set up, play along, and see what went wrong. No ex
  stageH:'2 · Play',startB:'Start (listen to me)',dryB:'Guide only',stopB:'Pause',resumeB:'Continue',restartB:'Start over',paused:n=>`Paused at part ${n}. Press Continue to go on from the start of that part (after a short count-down), or Start over.`,
  msg0:'Choose a piece, set everything up and press Start. First you hear one bar of clicks to count down.',
  nowL:'What to do now',hearL:'I hear',nextL:'Next',end:'end',countdown:'Get ready',go:'Go!',
- legend:[['goed','Right'],['laat','Too late'],['fout','Wrong'],['stil','Not heard']],
+ legend:[['goed','Right'],['laat','Too late'],['fout','Wrong'],['stil','Not heard'],['twijfel','Not sure']],
+ unsure:'I am not sure about this part, so it does not count in your score. Play it once more.',unsureS:'I am not sure I heard you play here. Did you skip it? It does not count in your score.',unsureB:'Play this part again',unsureMany:'I could not hear many parts clearly. Do the quick check (tuning, quiet room, volume) and play again.',
  resH:'3 · What went wrong',res0:'After you play (or load a recording) you see here what went well and what to improve.',
  tunerH:'Tuner',tunerHint:'Play one string at a time without pressing it. Turn that string\'s tuning peg (at the top of the neck) until the line turns green in the middle. Line left of the middle = too low, tighten. Right = too high, loosen.',
  tuneB:'Start tuner',tuneStop:'Stop tuner',strNames:['thickest','2nd','3rd','4th','5th','thinnest'],
@@ -404,10 +506,16 @@ en:{title:'Çalbakalım',sub:'Set up, play along, and see what went wrong. No ex
  listening:'Listening. Play along after the countdown.',guideOnly:'Guide without listening. Play along after the countdown.',
  done:'Done. Scroll down for your result.',stopped:'Stopped.',busy:'Working…',
  noJudge:'This round was without listening, so no mistakes were measured.',noRes:'No result yet for this piece.',
- sc:['score','right','too late','wrong','not heard'],part:'Part',
+ sc:['score','right','too late','wrong','not heard','not sure'],part:'Part',
  silent:'no strum heard here. Did you skip it? If you did play, strum harder or hold the phone closer to the guitar or amp.',
  late:'right notes, but you started too late. Move your fingers to the next shape during the last click of the part before.',
  wrong:(h,e)=>`I mostly heard ${h} instead of ${e}.`,other:'something else',wrongU:e=>`This did not sound like ${e}.`,capoAuto:n=>`Your guitar sounded ${n} fret${n>1?'s':''} higher than the piece (a capo on fret ${n}?), so I compared it that way.`,tunedLow:n=>`Your guitar sounded ${n} fret${n>1?'s':''} lower than the piece (tuned down?), so I compared it that way.`,capoOff:'You played without a capo, so I compared without one and turned the capo setting off.',tempoNote:b=>`You played at about ${b} clicks per minute; I followed your tempo.`,tuneOff:c=>`Your guitar sounds about ${Math.abs(c)} cent too ${c>0?'high':'low'} (out of tune${c>0?', or a capo on fret 1':''}). Tune it with the tuner first; I compared it as it sounded.`,noisy:'There was a lot of background noise (TV, street?). The result may be less exact: record in a quiet room.',tUp:'too low: tighten the string',tDown:'too high: loosen the string',tOk:'in tune',tFar:'far off: turn slowly and play again',
+ strBusy:'Checking every string…',strHead:'Per string:',strAllOk:n=>`I checked the strings in ${n} part${n>1?'s':''}: they all sounded.`,
+ strDeadF:(s,f)=>`The ${s} string did not sound: press it a bit harder with your ${f} finger, on the tip, close behind the fret.`,
+ strDeadO:s=>`The ${s} string did not sound: it must ring open, so make sure no finger touches it and strum it too.`,
+ strOff:(s,up)=>`The ${s} string sounded a half step too ${up?'high':'low'}.`,
+ strDeadAll:(s,ch)=>`The ${s} string often did not sound (${ch}). Press it harder, use your fingertips, and keep your other fingers off it.`,
+ strTune:(s,up,ch)=>`The ${s} string sounded a half step too ${up?'high':'low'} in several parts (${ch}): tune it with the tuner, or check you are on the right fret.`,
  allGood:'Everything was right! Try again 10 clicks per minute faster.',
  analysing:'Analysing the recording…',anRead:mb=>`Reading the file (${mb} MB)…`,anDecode:'Preparing the sound…',anCalc:'Analysing…',liveAn:'Listening to the video…',left:t=>`about ${t} left`,passed:t=>`${t} passed`,cancel:'Cancel',cancelled:'Analysis cancelled.',tapAn:'Start analysis',noGuitar:'I can\'t hear a guitar in this recording.',
  fileDone:(n,b,s)=>`Done: compared ${n} parts at ${b} clicks per minute, starting ${s} s into the recording.`,fileErr:'I can\'t read this file. Try mp3, wav or m4a.',
@@ -425,7 +533,8 @@ tr:{title:'Çalbakalım',sub:'Ayarla, birlikte çal ve neyin yanlış gittiğini
  stageH:'2 · Çal',startB:'Başlat (beni dinle)',dryB:'Sadece rehber',stopB:'Duraklat',resumeB:'Devam et',restartB:'Baştan başla',paused:n=>`${n}. bölümde duraklatıldı. O bölümün başından devam etmek için Devam et'e bas (kısa bir geri sayımdan sonra) ya da Baştan başla.`,
  msg0:'Bir parça seç, her şeyi ayarla ve Başlat\'a bas. Önce bir ölçü boyunca geri sayım tıklarını duyarsın.',
  nowL:'Şimdi ne yapmalısın',hearL:'Duyduğum',nextL:'Sıradaki',end:'son',countdown:'Hazırlan',go:'Başla!',
- legend:[['goed','Doğru'],['laat','Geç'],['fout','Yanlış'],['stil','Duyulmadı']],
+ legend:[['goed','Doğru'],['laat','Geç'],['fout','Yanlış'],['stil','Duyulmadı'],['twijfel','Emin değilim']],
+ unsure:'Bu bölümden emin değilim, bu yüzden puanına sayılmıyor. Bir kez daha çal.',unsureS:'Burada çaldığını duyduğumdan emin değilim. Atladın mı? Puanına sayılmıyor.',unsureB:'Bu bölümü tekrar çal',unsureMany:'Birçok bölümü net duyamadım. Hızlı kontrolü yap (akort, sessiz oda, ses seviyesi) ve tekrar çal.',
  resH:'3 · Ne yanlış gitti',res0:'Çaldıktan (veya bir kayıt yükledikten) sonra burada neyin iyi gittiğini ve neyi geliştirebileceğini görürsün.',
  tunerH:'Akort aleti',tunerHint:'Her seferinde tek bir teli, basmadan çal. O telin akort burgusunu (sapın en üstünde) çizgi ortada yeşil olana kadar çevir. Çizgi ortanın solundaysa = fazla pes, sık. Sağındaysa = fazla tiz, gevşet.',
  tuneB:'Akort aletini başlat',tuneStop:'Akort aletini durdur',strNames:['en kalın','2.','3.','4.','5.','en ince'],
@@ -439,10 +548,16 @@ tr:{title:'Çalbakalım',sub:'Ayarla, birlikte çal ve neyin yanlış gittiğini
  listening:'Dinliyorum. Geri sayımdan sonra birlikte çal.',guideOnly:'Dinlemeden rehber. Geri sayımdan sonra birlikte çal.',
  done:'Bitti. Sonucun için aşağı kaydır.',stopped:'Durduruldu.',busy:'Çalışıyor…',
  noJudge:'Bu tur dinlemeden yapıldı, bu yüzden hata ölçülmedi.',noRes:'Bu parça için henüz sonuç yok.',
- sc:['puan','doğru','geç','yanlış','duyulmadı'],part:'Bölüm',
+ sc:['puan','doğru','geç','yanlış','duyulmadı','emin değilim'],part:'Bölüm',
  silent:'burada vuruş duyulmadı. Atladın mı? Çaldıysan daha güçlü vur veya telefonu gitara ya da amfiye daha yakın tut.',
  late:'doğru çaldın ama geç başladın. Önceki bölümün son tıkında parmaklarını bir sonraki şekle taşı.',
  wrong:(h,e)=>`${e} yerine çoğunlukla ${h} duydum.`,other:'başka bir şey',wrongU:e=>`Bu ${e} gibi duyulmadı.`,capoAuto:n=>`Gitarın parçadan ${n} perde daha ince çıktı (kapo ${n}. perdede mi?), ona göre karşılaştırdım.`,tunedLow:n=>`Gitarın parçadan ${n} perde daha kalın çıktı (akort düşük mü?), ona göre karşılaştırdım.`,capoOff:'Kaposuz çaldın, bu yüzden kaposuz karşılaştırdım ve kapo ayarını kapattım.',tempoNote:b=>`Yaklaşık dakikada ${b} tık hızında çaldın; senin hızını takip ettim.`,tuneOff:c=>`Gitarın yaklaşık ${Math.abs(c)} cent ${c>0?'tiz':'pes'} (akortsuz${c>0?' ya da kapo 1. perdede':''}). Önce akort aletiyle akort et; şimdilik duyulduğu gibi karşılaştırdım.`,noisy:'Arkada çok gürültü vardı (televizyon, sokak?). Sonuç daha az kesin olabilir: sessiz bir odada kaydet.',tUp:'düşük: teli ger (burguyu sık)',tDown:'yüksek: teli gevşet',tOk:'akortlu',tFar:'çok uzak: yavaşça çevir ve tekrar çal',
+ strBusy:'Teller tek tek kontrol ediliyor…',strHead:'Tel tel:',strAllOk:n=>`${n} bölümde telleri kontrol ettim: hepsi çaldı.`,
+ strDeadF:(s,f)=>`${s} tel ses vermedi: ${f} parmağınla biraz daha sıkı bas, parmak ucuyla ve perde telinin hemen arkasından.`,
+ strDeadO:s=>`${s} tel ses vermedi: boş çalmalı, hiçbir parmağın ona değmesin ve ona da vur.`,
+ strOff:(s,up)=>`${s} tel yarım ses ${up?'tiz':'pes'} çıktı.`,
+ strDeadAll:(s,ch)=>`${s} tel sık sık ses vermedi (${ch}). Daha sıkı bas, parmak uçlarını kullan ve diğer parmaklarını ondan uzak tut.`,
+ strTune:(s,up,ch)=>`${s} tel birkaç bölümde yarım ses ${up?'tiz':'pes'} çıktı (${ch}): akort aletiyle akort et ya da doğru perdede olduğunu kontrol et.`,
  allGood:'Her şey doğruydu! Dakikada 10 tık daha hızlı tekrar dene.',
  analysing:'Kayıt analiz ediliyor…',anRead:mb=>`Dosya okunuyor (${mb} MB)…`,anDecode:'Ses hazırlanıyor…',anCalc:'Analiz ediliyor…',liveAn:'Video dinleniyor…',left:t=>`yaklaşık ${t} kaldı`,passed:t=>`${t} geçti`,cancel:'İptal',cancelled:'Analiz iptal edildi.',tapAn:'Analizi başlat',noGuitar:'Bu kayıtta gitar duyamıyorum.',
  fileDone:(n,b,s)=>`Bitti: ${n} bölüm dakikada ${b} tık hızında karşılaştırıldı; kaydın ${s}. saniyesinden başlayarak.`,fileErr:'Bu dosyayı okuyamıyorum. mp3, wav veya m4a dene.',
@@ -452,6 +567,68 @@ tr:{title:'Çalbakalım',sub:'Ayarla, birlikte çal ve neyin yanlış gittiğini
  ct:{G:'Orta parmak en kalın telde (3. perde), işaret parmağı bir sonraki telde (2. perde), yüzük parmağı en ince telde (3. perde). 6 telin hepsini tara.',C:'Yüzük parmağı kalından 2. telde (3. perde), orta parmak bir sonrakinde (2. perde), işaret parmağı inceden 2. telde (1. perde). En kalın tele vurma.',D:'Sadece en ince 4 tel. İşaret, orta ve yüzük parmağı 2. ve 3. perdede küçük bir üçgen oluşturur.',Em:'Orta ve yüzük parmağı yan yana, kalından 2. ve 3. telin 2. perdesinde. 6 telin hepsi çınlayabilir.',Am:'E ile aynı şekil, ama bir tel inceye kaydırılmış. Taramaya kalından 2. telden başla.',E:'Orta ve yüzük parmağı 2. perdede, işaret parmağı inceden 3. telin 1. perdesinde. 6 telin hepsini tara.',F:'Kolay F: sadece en ince 4 tel. İşaret parmağın 1. perdede en ince 2 telin üzerine düz yatar.',Dm:'Sadece en ince 4 tel. İşaret parmağı en ince telde, 1. perde.',A:'Üç parmak yan yana 2. perdede. En kalın tele vurma.'}}
 };
 let lang='en';try{const l=localStorage.getItem('gc-lang');if(l==='tr'||l==='en')lang=l;}catch(e){}
+/* texts for the quick check, input choice and live-first bar (voorbereiding) */
+Object.assign(TX.en,{
+ lbRec:'Recommended',lbH:'Play live',lbWhy:'Most exact: the app listens while you play and knows exactly when each part starts.',lbFile:'Upload a recording instead',pcOpenS:'Check now',
+ pcH:'Quick check before you play',pcOpen:'Check tuning, room and level',pcS:['Tuning','Room','Level'],
+ pcIntro:'3 short checks (about 30 seconds) so the app can hear you well: is the guitar in tune, is the room quiet, is the sound level right?',
+ pcGo:'Start the check',pcSkipAll:'Skip, play now',pcNext:'Next',pcRetry:'Try again',pcClose:'Close',pcPlay:'Start playing',pcSkip:'Skip',
+ pcTuneP:'Play each open string once (no fingers on the neck) and let it ring. A string turns green when it is in tune (within 10 cent). Not green? Turn its peg and play it again.',
+ pcTuneNow:s=>`Next: the ${s} string`,pcTuneAll:'All 6 strings are in tune. ✓',pcOpenStr:'Play one open string, without pressing.',
+ pcRoomP:'Lay your hand on the strings so they stop ringing, then stay quiet for 3 seconds: don\'t play, don\'t talk. I am measuring the background noise.',pcRoomRun:'Measuring… stay quiet.',
+ pcRoomOk:'Quiet enough. ✓',pcRoomWarn:'Some background noise. It can work, but a quieter room gives better results.',
+ pcRoomBad:'Too much background noise – turn off the TV or move to a quieter room.',
+ pcLevelP:'Strum all strings once, firmly, the way you will play the song.',pcLevelRun:'Strum now…',
+ pcLevelOk:'Good sound level. ✓',pcLow:'A bit quiet. Hold the phone a little closer to the guitar if you can.',
+ pcQuiet:'Too quiet – hold the phone closer to the guitar or amp, or strum harder.',
+ pcLoud:'Too loud: the sound is overloaded (clipping) – move the phone further away or turn the amp down.',
+ pcNone:'I heard nothing. Strum again, closer to the phone. Is the right input chosen?',
+ pcSnr:'Your guitar is barely louder than the background noise. Get closer or make the room quieter.',
+ pcDoneOk:'All checks are fine. Have fun!',pcDoneWarn:'Not everything is OK. You can still play, but the result may be less exact.',
+ pcMicNo:'The microphone is blocked, so I can\'t check. Allow the microphone for this site in your browser settings.',
+ pcNot:'Not checked yet',pcOld:'(checked more than 12 hours ago)',
+ pcT:{ok:'Tuned ✓',part:n=>`Tuning ${n}/6 !`,skip:'Tuning skipped !'},pcR:{ok:'Quiet ✓',warn:'Some noise !',bad:'Noisy ✗',skip:'Room skipped !'},
+ pcL:{ok:'Level ✓',low:'A bit quiet !',quiet:'Too quiet ✗',loud:'Too loud ✗',none:'Not heard ✗',skip:'Level skipped !'},
+ recPre:'Before you record: do the quick check (tuning, quiet room, level). A bad recording can\'t be fixed afterwards. Playing live (on the Play screen) is more exact than a recording.',
+ inH:'Microphone or cable',inL:'Input',inDef:'Default microphone',inRef:'Refresh list',inN:n=>`Input ${n}`,
+ inP:'A cable gives the cleanest signal: no room noise and no echo, like Rocksmith\'s Real Tone Cable. Plug in a guitar cable adapter (for example an iRig) or a USB audio interface, then choose it here. The app always turns off the browser\'s echo cancellation, noise suppression and automatic volume, because they damage music.',
+ inNoLbl:'Allow the microphone once (start the tuner or the check) to see the names of your inputs.',
+ inCable:'Cable / audio interface chosen: cleanest signal. ✓',inUsing:n=>`Listening through: ${n}`,
+ inFxOk:'Echo cancellation, noise suppression and automatic volume: off ✓',
+ inFxBad:'Note: this browser kept a voice filter on (echo cancellation, noise suppression or automatic volume). Results may be less exact; a cable or another browser can help.',
+ inGone:'The chosen input is not available any more; I switched back to the default microphone.'
+});
+Object.assign(TX.tr,{
+ lbRec:'Önerilen',lbH:'Canlı çal',lbWhy:'En kesin yol: uygulama sen çalarken dinler ve her bölümün tam ne zaman başladığını bilir.',lbFile:'Bunun yerine kayıt yükle',pcOpenS:'Şimdi kontrol et',
+ pcH:'Çalmadan önce kısa kontrol',pcOpen:'Akort, oda ve ses seviyesini kontrol et',pcS:['Akort','Oda','Seviye'],
+ pcIntro:'3 kısa kontrol (yaklaşık 30 saniye), uygulama seni iyi duysun diye: gitar akortlu mu, oda sessiz mi, ses seviyesi doğru mu?',
+ pcGo:'Kontrolü başlat',pcSkipAll:'Atla, şimdi çal',pcNext:'İleri',pcRetry:'Tekrar dene',pcClose:'Kapat',pcPlay:'Çalmaya başla',pcSkip:'Atla',
+ pcTuneP:'Her boş teli bir kez çal (sapa basmadan) ve çınlamasına izin ver. Tel akortluysa (10 cent içinde) yeşil olur. Yeşil olmadı mı? Burgusunu çevir ve tekrar çal.',
+ pcTuneNow:s=>`Sıradaki: ${s} tel`,pcTuneAll:'6 telin hepsi akortlu. ✓',pcOpenStr:'Bir boş teli basmadan çal.',
+ pcRoomP:'Elini tellerin üzerine koy ki çınlamaları dursun, sonra 3 saniye sessiz kal: çalma, konuşma. Arka plan gürültüsünü ölçüyorum.',pcRoomRun:'Ölçülüyor… sessiz kal.',
+ pcRoomOk:'Yeterince sessiz. ✓',pcRoomWarn:'Biraz arka plan gürültüsü var. Olabilir, ama daha sessiz bir oda daha iyi sonuç verir.',
+ pcRoomBad:'Arkada çok fazla gürültü var – televizyonu kapat ya da daha sessiz bir odaya geç.',
+ pcLevelP:'Tüm telleri bir kez, kuvvetlice tara; şarkıyı çalacağın gibi.',pcLevelRun:'Şimdi tara…',
+ pcLevelOk:'Ses seviyesi iyi. ✓',pcLow:'Biraz kısık. Mümkünse telefonu gitara biraz daha yaklaştır.',
+ pcQuiet:'Çok kısık – telefonu gitara ya da amfiye yaklaştır veya daha güçlü vur.',
+ pcLoud:'Çok yüksek: ses patlıyor (clipping) – telefonu uzaklaştır ya da amfinin sesini kıs.',
+ pcNone:'Hiçbir şey duymadım. Telefona daha yakın tekrar tara. Doğru giriş seçili mi?',
+ pcSnr:'Gitarın arka plan gürültüsünden çok az yüksek. Yaklaş ya da odayı sessizleştir.',
+ pcDoneOk:'Tüm kontroller tamam. İyi eğlenceler!',pcDoneWarn:'Her şey tamam değil. Yine de çalabilirsin, ama sonuç daha az kesin olabilir.',
+ pcMicNo:'Mikrofon engelli, bu yüzden kontrol edemiyorum. Tarayıcı ayarlarından bu siteye mikrofon izni ver.',
+ pcNot:'Henüz kontrol edilmedi',pcOld:'(12 saatten önce kontrol edildi)',
+ pcT:{ok:'Akortlu ✓',part:n=>`Akort ${n}/6 !`,skip:'Akort atlandı !'},pcR:{ok:'Sessiz ✓',warn:'Biraz gürültü !',bad:'Gürültülü ✗',skip:'Oda atlandı !'},
+ pcL:{ok:'Seviye ✓',low:'Biraz kısık !',quiet:'Çok kısık ✗',loud:'Çok yüksek ✗',none:'Duyulmadı ✗',skip:'Seviye atlandı !'},
+ recPre:'Kaydetmeden önce: kısa kontrolü yap (akort, sessiz oda, seviye). Kötü bir kayıt sonradan düzeltilemez. Canlı çalmak (Çal ekranında) kayıttan daha kesindir.',
+ inH:'Mikrofon veya kablo',inL:'Giriş',inDef:'Varsayılan mikrofon',inRef:'Listeyi yenile',inN:n=>`Giriş ${n}`,
+ inP:'Kablo en temiz sinyali verir: oda gürültüsü ve yankı olmaz, Rocksmith\'in Real Tone Cable\'ı gibi. Bir gitar kablosu adaptörü (örneğin iRig) ya da USB ses kartı tak, sonra burada seç. Uygulama tarayıcının yankı engelleme, gürültü bastırma ve otomatik ses ayarını her zaman kapatır, çünkü bunlar müziğe zarar verir.',
+ inNoLbl:'Girişlerinin adlarını görmek için mikrofona bir kez izin ver (akort aletini ya da kontrolü başlat).',
+ inCable:'Kablo / ses kartı seçili: en temiz sinyal. ✓',inUsing:n=>`Dinlenen giriş: ${n}`,
+ inFxOk:'Yankı engelleme, gürültü bastırma ve otomatik ses: kapalı ✓',
+ inFxBad:'Not: bu tarayıcı bir ses filtresini açık bıraktı (yankı engelleme, gürültü bastırma ya da otomatik ses). Sonuçlar daha az kesin olabilir; kablo ya da başka bir tarayıcı yardımcı olabilir.',
+ inGone:'Seçilen giriş artık yok; varsayılan mikrofona geri döndüm.'
+});
+
 const T=k=>TX[lang][k];
 const L2=o=>o[lang];
 
@@ -570,16 +747,72 @@ function renderTL(){
 function renderResults(judged){
  if(judged===null){$('resbody').innerHTML=`<p class="mut">${T('res0')}</p>`;return;}
  if(judged===false){$('resbody').innerHTML=`<p class="mut">${T('noJudge')}</p>`;return;}
- const c={goed:0,laat:0,fout:0,stil:0};res.forEach(r=>r&&c[r.st]++);
- const pct=Math.round(100*(c.goed+c.laat*.5)/res.length),S=T('sc');
+ const c={goed:0,laat:0,fout:0,stil:0,twijfel:0};res.forEach(r=>r&&c[r.st]++);
+ const sure=res.length-c.twijfel,pct=sure?Math.round(100*(c.goed+c.laat*.5)/sure)+'%':'–',S=T('sc');
  const items=res.map((r,i)=>({r,s:song.steps[i],i})).filter(x=>x.r&&x.r.st!=='goed');
  const advice=x=>{const s=x.s,r=x.r,where=`${T('part')} ${x.i+1} (${L2(s.sec)}, ${label(s)})`;
   if(r.st==='stil')return `<b>${where}:</b> ${T('silent')}`;
   if(r.st==='laat')return `<b>${where}:</b> ${T('late')}`;
-  return `<b>${where}:</b> ${r.heard?T('wrong')(r.heard,label(s)):T('wrongU')(label(s))} ${tipOf(s)}`;};
- $('resbody').innerHTML=`<div class="score"><div><b>${pct}%</b>${S[0]}</div><div><b style="color:var(--ok)">${c.goed}</b>${S[1]}</div><div><b style="color:var(--late)">${c.laat}</b>${S[2]}</div><div><b style="color:var(--bad)">${c.fout}</b>${S[3]}</div><div><b>${c.stil}</b>${S[4]}</div></div>`+
-  (items.length?`<ul id="mist">${items.map(x=>`<li class="${x.r.st}">${advice(x)}</li>`).join('')}</ul>`:`<p>${T('allGood')}</p>`);
+  if(r.st==='twijfel')return `<b>${where}:</b> ${T(r.was==='stil'?'unsureS':'unsure')}${r.strs?' '+r.strs.map(q=>strTipOf(q,s.n)).join(' '):''}<br><button type="button" class="again" data-k="${x.i}">${T('unsureB')}</button>`;
+  return `<b>${where}:</b> ${r.heard?T('wrong')(r.heard,label(s)):T('wrongU')(label(s))} ${r.strs?r.strs.map(q=>strTipOf(q,s.n)).join(' ')+' ':''}${tipOf(s)}`;};
+ $('resbody').innerHTML=`<div class="score"><div><b>${pct}</b>${S[0]}</div><div><b style="color:var(--ok)">${c.goed}</b>${S[1]}</div><div><b style="color:var(--late)">${c.laat}</b>${S[2]}</div><div><b style="color:var(--bad)">${c.fout}</b>${S[3]}</div><div><b>${c.stil}</b>${S[4]}</div>${c.twijfel?`<div><b style="color:var(--unsure)">${c.twijfel}</b>${S[5]}</div>`:''}</div>`+(c.twijfel>res.length*.3?`<p>${T('unsureMany')}</p>`:'')+
+  (items.length?`<ul id="mist">${items.map(x=>`<li class="${x.r.st}">${advice(x)}</li>`).join('')}</ul>`:`<p>${T('allGood')}</p>`)+strHtml();
 }
+
+/* ---------- per-string check (Spotify Basic Pitch, loaded lazily from bp/ only after a recording analysis) ---------- */
+let RECAB=null,SEGS=null,SCC=null,SCK=null,BPP=null;
+function bpLoad(){if(BPP)return BPP;
+ const simd=(()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,9,1,7,0,65,0,253,15,26,11]));}catch(e){return false;}})();
+ const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.appendChild(s);});
+ BPP=(async()=>{if(typeof WebAssembly!=='object')return null;for(const f of ['tf-core.min.js','tf-converter.min.js','tf-backend-wasm.min.js',simd?'wasm-simd.js':'wasm-plain.js','model.js','bp.js'])await load('bp/'+f);await BP.init();return window.BP;})()
+  .catch(e=>{console.warn('string check unavailable',e);return null;});return BPP;}
+/* one chunk: frames (KEEP x 88) -> per string {s,m,a (how strongly the expected note sounds 0..1),nb (strongest neighbour semitone),k:'ok'|'dead'|'wrong'|'?'} */
+function strAnalyse(fr,n,chord,c,tdev){const shape=CH[chord],K=fr.length/88,want=new Set(),out=[];
+ shape.forEach((f,s)=>{if(f>=0)want.add(OPEN[s]+f+c);});
+ const lvl=(b,f)=>{if(b<0||b>87)return 0;const v=[];for(let k=0;k<K;k++)v.push(fr[k*88+b]);v.sort((x,y)=>y-x);const q=v.slice(0,Math.max(3,Math.round(K*(f||.15))));return q.reduce((a,x)=>a+x,0)/q.length;};
+ shape.forEach((f,s)=>{if(f<0)return;const m=OPEN[s]+f+c,p=m+tdev-21,b=Math.round(p),fr2=p-b;let a=lvl(b),a2=lvl(b,.4);if(Math.abs(fr2)>.3){a=Math.max(a,lvl(b+Math.sign(fr2)));a2=Math.max(a2,lvl(b+Math.sign(fr2),.4));}
+  let nb=0,nbd=0;for(const d of [-1,1]){if(want.has(m+d))continue;const v=lvl(b+d);if(v>nb){nb=v;nbd=d;}}
+  out.push({s,m,a:+a.toFixed(2),a2:+a2.toFixed(2),nb:+nb.toFixed(2),nbd,k:a>=.42&&a2>=.28?'ok':a<.3||a2<.28?(nb>=.45?'wrong':'dead'):'?'});});
+ return out;}
+async function stringCheck(){const me={done:false,items:[],t0:performance.now()};SCK=me;
+ const fin=()=>{me.done=true;me.ms=Math.round(performance.now()-me.t0);if(SCK===me)renderResults(true);};
+ if(!RECAB||!SEGS||!res||song.steps[0].t!=='c'){fin();return;}
+ /* which parts: every 'fout', then a few 'goed'/'laat' (other chords first); at most 10 model calls */
+ const ks=song.steps.map((s,k)=>k).filter(k=>song.steps[k].t==='c'&&res[k]&&res[k].st!=='stil'),pick=[],seen={};
+ const spread=(arr,n)=>arr.length<=n?arr:Array.from({length:n},(_,i)=>arr[Math.floor(i*arr.length/n)]);
+ spread(ks.filter(k=>res[k].st==='fout'||res[k].st==='twijfel'),6).forEach(k=>pick.push(k));
+ ks.filter(k=>res[k].st!=='fout'&&res[k].st!=='twijfel').forEach(k=>{const n=song.steps[k].n;if(pick.length<10&&!seen[n]){seen[n]=1;pick.push(k);}});
+ spread(ks.filter(k=>!pick.includes(k)),Math.max(0,10-pick.length)).forEach(k=>pick.push(k));
+ if(!pick.length){fin();return;}
+ renderResults(true);
+ const bp=await bpLoad();if(SCK!==me)return;if(!bp){me.fail=true;fin();return;}
+ let x;try{const L=Math.ceil(RECAB.duration*bp.SR),oc=new OfflineAudioContext(1,L,bp.SR),src=oc.createBufferSource();src.buffer=RECAB;src.connect(oc.destination);src.start(0);x=(await oc.startRendering()).getChannelData(0);}catch(e){console.warn('string check: resample',e);me.fail=true;fin();return;}
+ if(SCK!==me)return;
+ const wins=[],meta=[];
+ pick.forEach(k=>{const g=SEGS[k],r=res[k],spb=(g.en-g.st)/song.steps[k].b,cl=bp.KEEP*bp.HOP/bp.SR,t0=Math.max(g.st+.08+(r.st==='laat'&&r.d?r.d*spb:0),Math.min((g.st+g.en)/2-cl/2,g.en-.05-cl)),t1=Math.min(g.en-.05,t0+cl);
+  if(t1-t0<.6)return;const s0=Math.round(t0*bp.SR)-bp.PRE,w=new Float32Array(bp.WIN);for(let i=0;i<bp.WIN;i++){const j=s0+i;if(j>=0&&j<x.length)w[i]=x[j];}
+  wins.push(w);meta.push({k,nf:Math.min(bp.KEEP,Math.floor((t1-t0)*bp.SR/bp.HOP))});});
+ let out;try{out=await bp.runWins(wins);}catch(e){console.warn('string check: model',e);me.fail=true;fin();return;}
+ if(SCK!==me)return;
+ meta.forEach((mm,i)=>{const fr=out[i].subarray(0,mm.nf*88),ch=song.steps[mm.k].n;const str=strAnalyse(fr,mm.nf,ch,SCC.c,SCC.tdev);
+  /* a part where most strings are silent was not this chord (late change, pause): no per-string judgement there */
+  if(str.filter(q=>q.k==='ok').length>=str.length*.6)me.items.push({k:mm.k,chord:ch,st:res[mm.k].st,str});else me.skipped=(me.skipped||0)+1;});
+ /* per part: strings that did not sound / sounded a semitone off */
+ me.items.forEach(it=>{const bad=it.str.filter(q=>q.k==='dead'||q.k==='wrong');if(bad.length&&res[it.k])res[it.k].strs=bad.map(q=>({s:q.s,k:q.k,d:q.nbd}));});
+ fin();}
+const ordS=s=>6-s;
+function strTipOf(q,chord){const nm=T('str')[q.s],f=FG[chord]?FG[chord][q.s]:0;
+ if(q.k==='wrong')return T('strOff')(nm,q.d>0);
+ return f?T('strDeadF')(nm,T('fingerN')[f-1]):T('strDeadO')(nm);}
+/* summary over the checked parts: a string that failed in at least half of the parts where it belongs to the chord (min. 2) */
+function strSummary(){if(!SCK||!SCK.done||!SCK.items.length)return '';const per={};
+ SCK.items.forEach(it=>it.str.forEach(q=>{const p=per[q.s]=per[q.s]||{n:0,dead:0,wrong:0,up:0,ch:{}};p.n++;if(q.k==='dead'){p.dead++;p.ch[it.chord]=1;}if(q.k==='wrong'){p.wrong++;if(q.nbd>0)p.up++;p.ch[it.chord]=1;}}));
+ const lines=[];Object.keys(per).sort((a,b)=>b-a).forEach(s=>{const p=per[s],nm=T('str')[s],chs=Object.keys(p.ch).join(', ');
+  if(p.wrong>=2&&p.wrong>=p.n*.5)lines.push(T('strTune')(nm,p.up>p.wrong/2,chs));
+  else if(p.dead>=2&&p.dead>=p.n*.5)lines.push(T('strDeadAll')(nm,chs));});
+ return lines.length?`<p class="strsum"><b>${T('strHead')}</b><br>${lines.join('<br>')}</p>`:`<p class="mut strsum">${T('strAllOk')(SCK.items.length)}</p>`;}
+$('resbody').addEventListener('click',e=>{const b=e.target.closest('.again');if(!b||run)return;const k=+b.dataset.k;if(isMob())goView('play');jumpTo(k);if(!isMob())$('stage').scrollIntoView({behavior:'smooth',block:'center'});});
+function strHtml(){if(!SCK)return '';if(!SCK.done)return `<p class="mut strsum">${T('strBusy')}</p>`;if(SCK.fail)return '';return strSummary();}
 
 /* ---------- audio-analyse ---------- */
 const N=8192,BITS=13,rev=new Uint32Array(N),cs=new Float32Array(N/2),sn=new Float32Array(N/2),win=new Float32Array(N);
@@ -607,8 +840,14 @@ function chroma36(buf,sr){
  c.C=C;c.S=S;return c;}
 function fold36(c,d){const ch=new Float32Array(12);for(let b=0;b<36;b++){if(!c[b])continue;ch[((Math.round(b/3-d)%12)+12)%12]+=c[b];}return ch;}
 let LTC=0,LTS=0;function liveChroma(buf,sr){const c=chroma36(buf,sr);LTC=LTC*.97+c.C;LTS=LTS*.97+c.S;return fold36(c,Math.atan2(LTS,LTC)/(2*Math.PI));}
-function bestChord(ch){let n2=0;for(const x of ch)n2+=x*x;n2=Math.sqrt(n2)||1;const sims={};let best=null,bv=-1;
- for(const k in TPL){const t=TPL[k];const s=(ch[t[0]]*1.2+ch[t[1]]+ch[t[2]])/(n2*Math.sqrt(1.44+2));sims[k]=s;if(s>bv){bv=s;best=k;}}return{best,bv,sims};}
+/* chord weighting (Rocksmith-like): the third decides major/minor, so it weighs most and the opposite third counts against;
+   the root counts a bit more than the fifth (the fifth is shared by E/Em, D/Dm ...). */
+const CW={r:1.2,t:1,f:1,p:0,tol:.03,tol1:.03};
+function bestChord(ch){let n2=0;for(const x of ch)n2+=x*x;n2=Math.sqrt(n2)||1;const sims={},nw=Math.sqrt(CW.r*CW.r+CW.t*CW.t+CW.f*CW.f);let best=null,bv=-1;
+ for(const k in TPL){const t=TPL[k];const s=(ch[t[0]]*CW.r+ch[t[1]]*CW.t+ch[t[2]]*CW.f-CW.p*ch[(t[0]+((t[1]-t[0]+12)%12===3?4:3))%12])/(n2*nw);sims[k]=s;if(s>bv){bv=s;best=k;}}return{best,bv,sims};}
+/* is the frame the wanted chord? A near neighbour (shares 2 of 3 notes: E/Em, C/Am, G/Em ...) that sounds stronger is never "close enough". */
+function jcMargin(r,n){let o=-1;for(const k in r.sims)if(k!==n&&r.sims[k]>o)o=r.sims[k];return r.sims[n]-o;}
+function chordOk(r,n){const s=r.sims[n];if(!(s>.45))return false;if(r.best===n)return true;const a=TPL[n],b=TPL[r.best],sh=a.filter(x=>b.includes(x)).length;return s>=r.bv-(sh>=2?CW.tol1:CW.tol);}
 function yin(buf,sr){
  const W=2048,tmax=Math.min(Math.floor(sr/65),N-W-1),tmin=Math.floor(sr/1100),d=new Float32Array(tmax+2);
  for(let t=1;t<=tmax+1;t++){let s=0;for(let i=0;i<W;i++){const x=buf[i]-buf[i+t];s+=x*x;}d[t]=s;}
@@ -618,20 +857,29 @@ function yin(buf,sr){
 }
 function judgeFrame(step,buf,sr){
  if(rms(buf)<.008)return null;
- if(step.t==='c'){const r=bestChord(liveChroma(buf,sr));const ok=r.sims[step.n]>=r.bv-.03&&r.sims[step.n]>.45;return{ok,heard:r.best,bv:r.bv};}
+ if(step.t==='c'){const r=bestChord(liveChroma(buf,sr));const ok=chordOk(r,step.n);return{ok,heard:r.best,bv:r.bv,m:jcMargin(r,step.n)};}
  const f=yin(buf,sr);if(!f)return{ok:false,heard:null};const m=Math.round(69+12*Math.log2(f/440));return{bv:1,ok:((m%12)+12)%12===step.m%12,heard:NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1)};
 }
-function finalize(frames,beats){beats=beats||4;const lag=.1*bpm/60;return verdict(frames.map(f=>({b:Math.max(0,f.p*beats-lag),j:f.j})),beats);}
+function finalize(frames,beats,cx){beats=beats||4;const lag=.1*bpm/60;return verdict(frames.map(f=>({b:Math.max(0,f.p*beats-lag),j:f.j})),beats,undefined,cx);}
 
 
 /* ---------- live play ---------- */
 let ctx,an,stream,buf=new Float32Array(N),run=null,clicks=[];
+let micSrc=null;
+/* all getUserMedia calls go through micAudio(): voice filters (echo cancellation, noise suppression, auto gain) damage music */
+const IN_KEY='gcdev-input';/* per device: not synced (sync only copies gc- keys) */
+const inDev=()=>{try{return localStorage.getItem(IN_KEY)||'';}catch(e){return '';}};
+function micAudio(def){const a={echoCancellation:false,noiseSuppression:false,autoGainControl:false,voiceIsolation:false};const id=def?'':inDev();if(id)a.deviceId={exact:id};return a;}
 async function getMic(){
  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
  if(an)return true;
- try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}catch(e){return false;}
- an=ctx.createAnalyser();an.fftSize=N;ctx.createMediaStreamSource(stream).connect(an);return true;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:micAudio()});}catch(e){
+  if(!inDev())return false;/* the chosen cable/interface is gone: fall back to the default microphone */
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:micAudio(true)});try{localStorage.removeItem(IN_KEY);}catch(e2){}}catch(e3){return false;}}
+ an=ctx.createAnalyser();an.fftSize=N;micSrc=ctx.createMediaStreamSource(stream);micSrc.connect(an);
+ if(typeof inList==='function')inList();return true;
 }
+function closeMic(){try{if(micSrc)micSrc.disconnect();}catch(e){}try{if(stream)stream.getTracks().forEach(t=>t.stop());}catch(e){}micSrc=null;an=null;stream=null;}
 function click(t,acc){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=acc?1600:1000;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.08);clicks.push(o);}
 const PB={};
 function pluckBuf(m){const key=m+'@'+refHz();if(PB[key])return PB[key];const sr=ctx.sampleRate,f=refHz()*2**((m-69)/12),P=Math.max(2,Math.round(sr/f)),len=Math.floor(sr*2.2),b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0);
@@ -648,7 +896,7 @@ function strum(st,t,first,dir,acc){const c=capoShift();if(st.t==='n'){if(first)p
 const capoShift=()=>song.capo&&$('capo').checked?song.capo:0;
 function judge2(step,buf,sr){const c=capoShift();if(!c)return judgeFrame(step,buf,sr);
  if(rms(buf)<.008)return null;
- if(step.t==='c'){const ch=liveChroma(buf,sr),r2=new Float32Array(12);for(let i=0;i<12;i++)r2[i]=ch[(i+c)%12];const r=bestChord(r2);return{ok:r.sims[step.n]>=r.bv-.03&&r.sims[step.n]>.45,heard:r.best,bv:r.bv};}
+ if(step.t==='c'){const ch=liveChroma(buf,sr),r2=new Float32Array(12);for(let i=0;i<12;i++)r2[i]=ch[(i+c)%12];const r=bestChord(r2);return{ok:chordOk(r,step.n),heard:r.best,bv:r.bv,m:jcMargin(r,step.n)};}
  return judgeFrame({...step,m:step.m+c},buf,sr);}
 SONGS.forEach(sg=>{sg.steps.forEach(st=>st.b0=st.b);try{const o=JSON.parse(localStorage.getItem('gc-len-'+sg.id)||'null');if(Array.isArray(o)&&o.length===sg.steps.length)o.forEach((b,i)=>{if(b>=1&&b<=32)sg.steps[i].b=b;});}catch(e){}});
 function lenUI(){const k=cur>=0&&cur<song.steps.length?cur:0;$('lenV').textContent=T('lenN')(song.steps[k].b);$('lenRow').hidden=!!run;}
@@ -694,13 +942,14 @@ function save(step){if(step===undefined)step=pausedAt!==null?stepAt(pausedAt):(c
  try{localStorage.setItem('gc-state',JSON.stringify({song:song.id,pct,step,metro:$('metro').checked,gs:$('gsound').checked,capo:$('capo').checked,pm:$('patMode').value,sfoff:+$('sfoff').value||0,res,judged:lastJudged}));}catch(e){}}
 function setBtns(){const p=pausedAt!==null;$('start').textContent=p?T('resumeB'):T('startB');$('dry').hidden=p;$('restart').hidden=!p;if(typeof mtUI==='function')mtUI();}
 async function start(listen){
+ if(listen&&pausedAt===null&&typeof preGate==='function'&&preGate(()=>start(true)))return;
  const base=pausedAt!==null?pausedAt:0;if(pausedAt!==null)listen=lastListen;lastListen=listen;pausedAt=null;
  stop(true);
  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
  let mic=false;if(listen)mic=await getMic();
  $('msg').textContent=listen&&!mic?T('micBlocked'):mic?T('listening'):T('guideOnly');
  buildLane();const total=starts[starts.length-1]+song.steps[song.steps.length-1].b;let lastB=-99,nb=base-song.bpb;
- const A={b:base,spb:60/bpm};A.t=ctx.currentTime+.3+song.bpb*A.spb;
+ const A={b:base,spb:60/bpm};A.t=ctx.currentTime+.3+song.bpb*A.spb;TR.onStart(A,mic,base);
  const TB=()=>A.b+(ctx.currentTime-A.t)/A.spb,at=b=>A.t+(b-A.b)*A.spb;
  const sched=()=>{while(nb<total&&at(nb)<ctx.currentTime+.12){const t=Math.max(at(nb),ctx.currentTime);
    if($('metro').checked||nb<base)click(t,((nb%song.bpb)+song.bpb)%song.bpb===0);
@@ -720,8 +969,8 @@ async function start(listen){
   const cdn=tb<base?Math.min(song.bpb,Math.ceil(base-tb)):0,ck=cdn>3?4:cdn;if(ck!==run.cdn){run.cdn=ck;$('cd').innerHTML=cdn>3?`<b class="go" style="font-size:clamp(54px,11vw,120px)">${T('countdown')}</b>`:cdn?`<b>${cdn}</b>`:`<b class="go">${T('go')}</b>`;$('cd').classList.add('on');if(!cdn)setTimeout(()=>{if(!run||run.cdn===0)$('cd').classList.remove('on');},650);}
   if(tb<base){if(run.pre!==1){run.pre=1;renderStage(stepAt(base),-1);}renderStageBeats(-1);run.raf=requestAnimationFrame(tick);return;}
   let i=starts.findIndex((s,k)=>tb>=s&&tb<s+song.steps[k].b);if(tb>=total)i=song.steps.length;
-  if(i!==cur){if(cur>=0&&mic)res[cur]=finalize(frames[cur],song.steps[cur].b);cur=i;if(i<song.steps.length)renderStage(i,0);save(i<song.steps.length?i:0);renderTL();}
-  if(i>=song.steps.length){stop(false);lastJudged=mic;renderResults(mic);save(0);return;}
+  if(i!==cur){if(cur>=0&&mic)res[cur]=finalize(frames[cur],song.steps[cur].b,jcCx(cur));cur=i;if(i<song.steps.length)renderStage(i,0);save(i<song.steps.length?i:0);renderTL();}
+  if(i>=song.steps.length){TR.onEnd();stop(false);lastJudged=mic;SCK=null;renderResults(mic);save(0);return;}
   const B=Math.floor(tb),E8=Math.floor(tb*2);if(E8!==run.e8){run.e8=E8;const st=song.steps[i],P=getPat();
    if(!P){if(B===starts[i]&&E8%2===0)strike(st,'D');}else{const pos=((E8%(song.bpb*2))+song.bpb*2)%(song.bpb*2),ch=P[pos];if(ch==='D'||ch==='U')strike(st,ch);renderPat(pos);}}
   renderStageBeats(Math.floor(tb-starts[i]));run.raf=requestAnimationFrame(tick);};
@@ -731,7 +980,7 @@ function renderStageBeats(b){[...$('beats').children].forEach((e,k)=>e.classList
 function stop(silent){
  setTimeout(()=>{if(typeof mtUI==='function')mtUI();},0);
  $('cd').classList.remove('on');
- if(run){clearInterval(run.iv);clearInterval(run.sv);cancelAnimationFrame(run.raf);run=null;}
+ if(run){TR.onStop();clearInterval(run.iv);clearInterval(run.sv);cancelAnimationFrame(run.raf);run=null;}
  clicks.forEach(o=>{try{o.stop();}catch(e){}});clicks=[];$('stop').hidden=true;songStop();$('lenRow').hidden=false;
  if(!silent)$('msg').textContent=T('done');
 }
@@ -760,11 +1009,12 @@ function beatFn(B){const n=B.length,last=n>4?(B[n-1]-B[n-5])/4:(n>1?B[n-1]-B[n-2
  return x=>{if(x<=0)return B[0]+x*(n>1?B[1]-B[0]:last);if(x>=n-1)return B[n-1]+(x-(n-1))*last;const i=Math.floor(x),f=x-i;return B[i]+f*(B[i+1]-B[i]);};}
 function gridFn(t,p){return x=>t+x*p;}
 function chordJudge(step,ch,c,nch){if(!ch)return null;const r2=new Float32Array(12);for(let i=0;i<12;i++)r2[i]=Math.max(0,ch[((i+c)%12+12)%12]-(nch?nch[((i+c)%12+12)%12]:0));
- const r=bestChord(r2);return{ok:r.sims[step.n]>=r.bv-.03&&r.sims[step.n]>.45,heard:r.best,bv:r.bv};}
+ const r=bestChord(r2);return{ok:chordOk(r,step.n),heard:r.best,bv:r.bv,m:jcMargin(r,step.n)};}
 function noteJudge(step,x,c){if(!x.f0)return{ok:false,heard:null,bv:0};const m=Math.round(69+12*Math.log2(x.f0/440)),want=step.m+c;return{ok:((m%12)+12)%12===((want%12)+12)%12,heard:NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1),bv:1};}
 function judgeFeatC(step,x,c,nch){if(!x||x.r<.008)return null;return step.t==='c'?chordJudge(step,x.ch,c,nch):noteJudge(step,x,c);}
 /* verdict for one part from frames [{b: beats since the part started, j}] */
-function verdict(fr,beats,hasOnset){const v=fr.filter(f=>f.j);
+function verdict(fr,beats,hasOnset,cx){return jcVerdict(verdict0(fr,beats,hasOnset),fr,beats,hasOnset,cx);}
+function verdict0(fr,beats,hasOnset){const v=fr.filter(f=>f.j);
  if(hasOnset===false||v.length<3)return{st:'stil'};
  let first=-1;for(let i=0;i+1<v.length;i++)if(v[i].j.ok&&v[i+1].j.ok){first=i;break;}
  if(first<0&&v.length&&v[v.length-1].j.ok&&v.length<4)first=v.length-1;
@@ -772,6 +1022,48 @@ function verdict(fr,beats,hasOnset){const v=fr.filter(f=>f.j);
   if(okf>=.5&&tailOk>=.4){if(del<Math.min(1.25,beats*.5))return{st:'goed'};if(del<=beats-.4)return{st:'laat',d:Math.round(del*10)/10};}}
  const bad=v.filter(f=>!f.j.ok),cnt={},bvs={};bad.forEach(f=>{const h=f.j.heard;if(h){cnt[h]=(cnt[h]||0)+1;bvs[h]=(bvs[h]||0)+(f.j.bv||0);}});
  const h=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],sure=h&&cnt[h]>=Math.max(3,bad.length*.6)&&bvs[h]/cnt[h]>.72;return{st:'fout',heard:sure?h:null};}
+/* ---------- confidence per part: say 'twijfel' (not sure) instead of guessing ---------- */
+/*JCC*/const JM={"f":["okAll","okRest","okTail","del","mAll","mRest","hcon","ls","lsf","beats","okH","okQ","pvH","pvA","nxA","top","mMed","m80","dom","bv","same","isN","cov"],"R":{"b":1.2791,"t":[[[0,8,0,-2,-2,-2,11,-2,1,-2,-2],[0.3187,0.0287,0.0495,-2.0,-2.0,-2.0,0.409,-2.0,0.6811,-2.0,-2.0],[1,2,3,-1,-1,-1,7,-1,9,-1,-1],[6,5,4,-1,-1,-1,8,-1,10,-1,-1],[0.0001,-0.0407,-0.0417,-0.2547,-0.2154,-0.139,0.0113,-0.1364,0.0119,0.0002,0.0717]],[[11,9,22,-2,-2,22,-2,-2,2,17,-2,-2,19,-2,-2],[0.409,5.0,0.5728,-2.0,-2.0,0.9744,-2.0,-2.0,0.4822,0.1643,-2.0,-2.0,0.6672,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,-0.0374,-0.0289,-0.0604,-0.1751,-0.0411,-0.1889,-0.2254,0.011,-0.0105,-0.0071,-0.1396,0.0115,-0.031,0.0712]],[[17,9,0,-2,-2,22,-2,-2,2,9,-2,-2,11,-2,-2],[-0.0208,3.5,0.0741,-2.0,-2.0,0.9744,-2.0,-2.0,0.5184,7.0,-2.0,-2.0,0.5387,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0003,-0.0367,-0.0298,-0.1539,-0.0799,-0.0396,-0.1705,-0.1937,0.0097,-0.0141,-0.0197,-0.1296,0.0108,-0.026,0.0702]],[[2,11,6,-2,-2,-2,10,1,-2,-2,0,-2,-2],[0.3199,0.3315,0.4534,-2.0,-2.0,-2.0,0.4559,0.548,-2.0,-2.0,0.7338,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,11,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,12,-1,-1],[0.0003,-0.0325,-0.0336,-0.1223,-0.1561,-0.0638,0.0099,0.0031,-0.0722,0.0348,0.0105,0.0531,0.0712]],[[11,18,4,-2,-2,22,-2,-2,16,2,-2,-2,7,-2,-2],[0.2601,0.437,-0.3109,-2.0,-2.0,0.9659,-2.0,-2.0,-0.0363,0.3626,-2.0,-2.0,5.5442,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0002,-0.0318,-0.025,-0.146,-0.0903,-0.0331,-0.1108,-0.1517,0.009,-0.0045,-0.0754,0.0152,0.0094,0.0655,-0.0264]],[[2,11,9,-2,-2,9,-2,-2,7,8,-2,-2,-2],[0.3439,0.2613,5.0,-2.0,-2.0,7.0,-2.0,-2.0,6.7054,0.3875,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,-1],[-0.0001,-0.0295,-0.0305,-0.1027,-0.1375,-0.015,-0.0118,-0.1886,0.0086,0.0089,-0.0157,0.0665,-0.1199]],[[2,22,9,-2,-2,17,-2,-2,11,-2,22,-2,-2],[0.2929,0.9685,3.5,-2.0,-2.0,0.0453,-2.0,-2.0,0.4277,-2.0,0.5895,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0,-0.0279,-0.0236,-0.0473,-0.1137,-0.0297,-0.1246,-0.0378,0.0081,-0.0761,0.0084,-0.0057,0.0652]],[[11,2,9,-2,-2,-2,16,6,-2,-2,22,-2,-2],[0.3315,0.2721,3.5,-2.0,-2.0,-2.0,-0.0363,0.4951,-2.0,-2.0,0.4773,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,11,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0002,-0.0262,-0.027,-0.0902,-0.1167,-0.0369,0.0075,-0.0069,0.005,-0.0684,0.0079,-0.0808,0.064]],[[1,17,4,-2,-2,-2,2,2,-2,-2,3,-2,-2],[0.5098,0.0373,-0.5378,-2.0,-2.0,-2.0,0.2731,0.0811,-2.0,-2.0,4.8021,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,11,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,12,-1,-1],[0.0001,-0.025,-0.0257,-0.069,-0.1055,-0.0321,0.0068,-0.0221,-0.1216,-0.0701,0.0073,0.0614,-0.0575]],[[16,17,2,-2,-2,-2,2,-2,19,-2,-2],[-0.0451,0.0909,0.3618,-2.0,-2.0,-2.0,0.0774,-2.0,0.6653,-2.0,-2.0],[1,2,3,-1,-1,-1,7,-1,9,-1,-1],[6,5,4,-1,-1,-1,8,-1,10,-1,-1],[0.0001,-0.0225,-0.0236,-0.0975,-0.0287,0.0122,0.0069,-0.1125,0.0071,-0.0586,0.0629]],[[0,13,6,-2,-2,9,-2,-2,1,14,-2,-2,2,-2,-2],[0.3084,0.0163,0.869,-2.0,-2.0,4.5,-2.0,-2.0,0.6014,0.0078,-2.0,-2.0,0.2929,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0002,-0.0214,-0.0242,-0.0821,-0.1052,-0.0185,-0.0448,-0.0879,0.0062,-0.007,-0.0882,0.0252,0.0065,-0.0904,0.0606]],[[11,9,22,-2,-2,11,-2,-2,2,17,-2,-2,10,-2,-2],[0.4066,3.5,0.8687,-2.0,-2.0,0.0259,-2.0,-2.0,0.4818,0.1436,-2.0,-2.0,0.5246,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0,-0.0202,-0.0146,-0.005,-0.0756,-0.0226,-0.0994,-0.0786,0.006,-0.0104,0.004,-0.1108,0.0063,0.0331,0.063]],[[1,17,13,-2,-2,-2,2,22,-2,-2,11,-2,-2],[0.4954,0.0598,0.0175,-2.0,-2.0,-2.0,0.2734,0.653,-2.0,-2.0,0.409,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,11,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0001,-0.0197,-0.0203,-0.0929,-0.0741,-0.0089,0.0053,-0.0196,-0.1187,-0.0474,0.0058,-0.0284,0.0583]],[[11,9,0,-2,-2,22,-2,-2,16,16,-2,-2,7,-2,-2],[0.2601,5.0,0.0605,-2.0,-2.0,0.9744,-2.0,-2.0,-0.0427,-0.0982,-2.0,-2.0,5.9671,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0002,-0.0179,-0.0133,-0.0674,-0.0141,-0.0199,-0.0671,-0.0932,0.0052,-0.0054,0.004,-0.0721,0.0054,0.057,-0.0653]],[[2,17,22,-2,-2,13,-2,-2,22,-2,19,-2,-2],[0.5371,0.0711,0.9659,-2.0,-2.0,0.0169,-2.0,-2.0,0.4209,-2.0,0.666,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0002,-0.0162,-0.0176,-0.0546,-0.0841,-0.0038,0.0249,-0.0578,0.0054,-0.0472,0.0055,-0.0456,0.0609]],[[0,5,4,-2,-2,6,-2,-2,22,-2,5,-2,-2],[0.3145,-0.1908,-0.4711,-2.0,-2.0,0.8871,-2.0,-2.0,0.4051,-2.0,-0.0236,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0001,-0.0159,-0.0169,-0.0497,-0.0783,-0.0114,-0.0242,-0.0762,0.0045,-0.0739,0.0049,-0.0031,0.0563]],[[1,9,4,-2,-2,3,-2,-2,2,6,-2,-2,2,-2,-2],[0.4954,3.5,-0.4703,-2.0,-2.0,1.2518,-2.0,-2.0,0.2718,0.9365,-2.0,-2.0,0.5546,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,-0.015,-0.0102,0.0125,-0.0516,-0.017,-0.0829,-0.0513,0.0042,-0.015,-0.0291,-0.1086,0.0046,-0.0104,0.0563]],[[2,0,4,-2,-2,9,-2,-2,10,6,-2,-2,18,-2,-2],[0.3618,0.1658,-0.5361,-2.0,-2.0,7.0,-2.0,-2.0,0.0746,0.895,-2.0,-2.0,0.4173,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0002,-0.0141,-0.0153,-0.0378,-0.0726,-0.0073,0.0055,-0.0707,0.0043,-0.0049,0.0018,-0.0846,0.0046,0.0847,0.0561]],[[0,22,9,-2,-2,6,-2,-2,2,15,-2,-2,19,-2,-2],[0.3145,0.9744,3.5,-2.0,-2.0,0.5445,-2.0,-2.0,0.5403,0.3654,-2.0,-2.0,0.6664,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0003,-0.0128,-0.0074,0.0068,-0.0487,-0.015,-0.0287,-0.0802,0.0038,-0.0055,0.0313,-0.0594,0.0042,-0.0798,0.0561]],[[16,9,0,-2,-2,0,-2,-2,2,-2,7,-2,-2],[-0.0532,3.5,0.0491,-2.0,-2.0,0.2072,-2.0,-2.0,0.1618,-2.0,6.4286,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0,-0.0125,-0.0081,-0.0526,-0.0036,-0.0144,-0.0743,-0.0392,0.0037,-0.0669,0.0039,0.0535,-0.0723]],[[16,3,13,-2,-2,6,-2,-2,22,-2,19,-2,-2],[-0.0401,0.4433,0.9975,-2.0,-2.0,0.9636,-2.0,-2.0,0.4084,-2.0,0.6666,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0001,-0.0115,-0.0131,-0.0672,-0.0218,-0.0069,-0.0194,-0.0941,0.0034,-0.0788,0.0037,-0.0536,0.054]],[[11,9,5,-2,-2,2,-2,-2,22,-2,2,-2,-2],[0.5563,5.0,-0.0116,-2.0,-2.0,0.3524,-2.0,-2.0,0.4349,-2.0,0.4818,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0001,-0.0112,-0.0075,-0.0443,0.0476,-0.0129,-0.0708,-0.0272,0.0036,-0.0769,0.0037,-0.0307,0.0576]],[[2,9,1,-2,-2,4,-2,-2,10,7,-2,-2,22,-2,-2],[0.2721,5.0,0.1965,-2.0,-2.0,-0.0954,-2.0,-2.0,0.5033,6.6654,-2.0,-2.0,0.6515,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,-0.0106,-0.0062,-0.041,0.0332,-0.0127,-0.0665,-0.0919,0.0032,-0.0,0.0108,-0.0668,0.0036,-0.0136,0.0571]],[[2,17,13,-2,-2,11,-2,-2,10,7,-2,-2,5,-2,-2],[0.5432,0.0703,0.0163,-2.0,-2.0,0.6914,-2.0,-2.0,0.5166,0.6365,-2.0,-2.0,0.1662,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,-0.0092,-0.0102,-0.0661,-0.041,-0.0005,0.0174,-0.0923,0.0032,-0.0,-0.1381,0.0141,0.0035,0.0622,0.0384]],[[1,7,22,-2,-2,-2,22,-2,0,-2,-2],[0.4956,2.8038,0.9685,-2.0,-2.0,-2.0,0.4116,-2.0,0.6837,-2.0,-2.0],[1,2,3,-1,-1,-1,7,-1,9,-1,-1],[6,5,4,-1,-1,-1,8,-1,10,-1,-1],[0.0001,-0.0094,-0.0098,-0.0305,-0.0631,-0.004,0.0027,-0.0397,0.0029,0.0005,0.055]],[[2,9,22,-2,-2,14,-2,-2,10,2,-2,-2,19,-2,-2],[0.5432,5.0,0.57,-2.0,-2.0,0.0079,-2.0,-2.0,0.0125,0.9045,-2.0,-2.0,0.6691,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0003,-0.0078,-0.004,0.0468,-0.0374,-0.0098,-0.0691,-0.0442,0.003,-0.0029,-0.0442,0.0038,0.0031,-0.0316,0.0566]],[[2,1,9,-2,-2,9,-2,-2,10,1,-2,-2,17,-2,-2],[0.3626,0.1972,3.5,-2.0,-2.0,5.0,-2.0,-2.0,0.1101,0.9551,-2.0,-2.0,0.2582,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0082,-0.009,-0.0293,-0.0649,-0.0042,0.0376,-0.0616,0.0025,-0.0027,-0.0745,0.0272,0.0027,0.0536,0.0074]],[[8,22,19,-2,-2,18,-2,-2,2,-2,10,-2,-2],[0.1661,0.9744,0.8173,-2.0,-2.0,0.495,-2.0,-2.0,0.3757,-2.0,0.5246,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0002,-0.0073,-0.0035,-0.0514,0.0114,-0.0088,-0.0126,-0.0645,0.0024,-0.0531,0.0025,0.006,0.0559]],[[2,9,22,-2,-2,15,-2,-2,7,18,-2,-2,-2],[0.3771,5.0,0.4749,-2.0,-2.0,0.1411,-2.0,-2.0,6.7054,0.4047,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,-1],[0.0,-0.0075,-0.0035,0.0505,-0.033,-0.0093,-0.0582,-0.0727,0.0024,0.0025,0.075,0.0476,-0.0559]],[[2,13,18,-2,-2,19,-2,-2,7,4,-2,-2,-2],[0.2718,0.9983,0.8701,-2.0,-2.0,0.8939,-2.0,-2.0,6.7054,-0.1661,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,-1],[-0.0,-0.0074,-0.0079,-0.0357,-0.0648,0.0011,-0.0341,0.0451,0.002,0.0021,-0.0374,0.0454,-0.0538]],[[5,17,22,-2,-2,-2,11,-2,18,-2,-2],[-0.0379,0.0708,0.4614,-2.0,-2.0,-2.0,0.0893,-2.0,0.7215,-2.0,-2.0],[1,2,3,-1,-1,-1,7,-1,9,-1,-1],[6,5,4,-1,-1,-1,8,-1,10,-1,-1],[-0.0001,-0.0069,-0.0074,-0.0185,-0.0533,0.0399,0.0018,-0.0477,0.0019,0.0043,0.0513]],[[0,9,22,-2,-2,16,-2,-2,22,-2,18,-2,-2],[0.3187,3.5,0.8681,-2.0,-2.0,-0.2259,-2.0,-2.0,0.4051,-2.0,0.4944,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0,-0.0063,-0.0026,0.0536,-0.0345,-0.0077,-0.0665,-0.0345,0.0017,-0.0527,0.0019,0.0482,0.0395]],[[7,10,12,-2,-2,22,-2,-2,2,-2,7,-2,-2],[-0.5,0.0108,0.9981,-2.0,-2.0,0.9741,-2.0,-2.0,0.0721,-2.0,6.7054,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0,-0.0057,-0.0074,-0.0583,-0.0083,-0.0031,0.029,-0.0367,0.0016,-0.0513,0.0017,0.044,-0.0559]],[[11,11,4,-2,-2,6,-2,-2,22,13,-2,-2,19,-2,-2],[0.5563,0.0243,-0.542,-2.0,-2.0,0.9638,-2.0,-2.0,0.5994,0.0307,-2.0,-2.0,0.6685,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0,-0.0054,-0.0069,-0.0053,-0.0533,-0.0028,-0.0058,-0.0791,0.0016,-0.0051,-0.014,-0.0817,0.0018,-0.1292,0.048]],[[0,5,4,-2,-2,3,-2,-2,7,17,-2,-2,-2],[0.1658,-0.1889,-0.4662,-2.0,-2.0,1.767,-2.0,-2.0,6.7054,-0.0099,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,-1],[0.0001,-0.0055,-0.0062,-0.0181,-0.0522,-0.0001,0.0432,-0.0204,0.0014,0.0015,0.0455,0.0316,-0.054]],[[5,22,4,-2,-2,11,-2,-2,16,-2,7,-2,-2],[-0.0934,0.9744,-0.1653,-2.0,-2.0,0.2224,-2.0,-2.0,-0.2268,-2.0,6.8097,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0001,-0.0052,-0.0019,0.0069,-0.0497,-0.0065,-0.0576,0.0285,0.0014,-0.0669,0.0015,0.0369,-0.0541]],[[2,11,17,-2,-2,-2,19,-2,3,-2,-2],[0.5546,0.7013,0.0711,-2.0,-2.0,-2.0,0.666,-2.0,3.8704,-2.0,-2.0],[1,2,3,-1,-1,-1,7,-1,9,-1,-1],[6,5,4,-1,-1,-1,8,-1,10,-1,-1],[0.0001,-0.0046,-0.0043,-0.036,0.0159,-0.1118,0.0016,-0.0916,0.0017,0.0484,-0.0414]],[[10,3,1,-2,-2,-2,8,3,-2,-2,19,-2,-2],[0.0321,6.7649,0.9559,-2.0,-2.0,-2.0,0.017,2.593,-2.0,-2.0,0.6652,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,11,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,12,-1,-1],[0.0001,-0.0055,-0.005,-0.045,0.0389,-0.0999,0.0012,-0.0017,-0.0172,0.0381,0.0015,-0.0826,0.0435]],[[2,22,9,-2,-2,19,-2,-2,0,7,-2,-2,16,-2,-2],[0.3418,0.9744,3.5,-2.0,-2.0,0.6137,-2.0,-2.0,0.733,0.4634,-2.0,-2.0,0.2886,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0043,-0.0015,0.0356,-0.032,-0.0056,0.0229,-0.0504,0.0013,-0.0008,-0.0848,0.0107,0.0016,0.051,-0.0673]],[[8,22,18,-2,-2,16,-2,-2,2,-2,18,-2,-2],[0.0208,0.983,0.4156,-2.0,-2.0,-0.5245,-2.0,-2.0,0.0728,-2.0,0.448,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0001,-0.0042,-0.0013,-0.051,0.0042,-0.0055,0.0014,-0.0514,0.001,-0.0524,0.0011,0.0541,0.0302]],[[5,9,22,-2,-2,17,-2,-2,2,6,-2,-2,5,-2,-2],[-0.2138,3.5,0.52,-2.0,-2.0,-0.4709,-2.0,-2.0,0.0077,0.8692,-2.0,-2.0,-0.1534,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0,-0.0047,-0.0021,0.0458,-0.0349,-0.0059,-0.017,-0.0617,0.001,-0.0059,-0.0067,-0.0699,0.0011,0.0826,0.0246]],[[10,13,8,-2,-2,4,-2,-2,5,-2,22,-2,-2],[0.5196,0.0175,0.8065,-2.0,-2.0,-0.2308,-2.0,-2.0,-0.0382,-2.0,0.5935,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0001,-0.0032,-0.0054,-0.0433,-0.2242,-0.0011,-0.0313,0.0145,0.0012,0.0513,0.0012,-0.0728,0.0433]],[[10,22,9,-2,-2,17,-2,-2,22,18,-2,-2,19,-2,-2],[0.0321,0.7743,3.5,-2.0,-2.0,-0.0805,-2.0,-2.0,0.5935,0.8801,-2.0,-2.0,0.6601,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0044,-0.0007,0.0354,-0.0476,-0.0058,-0.0543,-0.0863,0.0009,-0.0053,-0.0893,-0.0066,0.001,-0.0211,0.0303]],[[0,3,13,-2,-2,6,-2,-2,10,8,-2,-2,22,-2,-2],[0.5049,0.7803,0.9983,-2.0,-2.0,0.9638,-2.0,-2.0,0.5166,0.8753,-2.0,-2.0,0.5895,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0032,-0.0041,-0.0407,0.0222,-0.0003,0.0111,-0.0807,0.001,-0.0006,0.0334,-0.183,0.0012,-0.0642,0.0459]],[[1,16,-2,22,-2,-2,7,6,-2,-2,-2],[0.7979,-0.767,-2.0,0.9919,-2.0,-2.0,4.9284,0.9639,-2.0,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,-1],[-0.0001,-0.0028,0.0339,-0.003,-0.0093,-0.0406,0.001,0.0011,0.0455,0.0031,-0.057]],[[5,6,22,-2,-2,17,-2,-2,10,8,-2,-2,2,-2,-2],[-0.0216,0.872,0.8153,-2.0,-2.0,-0.0227,-2.0,-2.0,0.5166,0.8469,-2.0,-2.0,0.4907,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,-0.0031,-0.0011,-0.0349,0.0,-0.0049,-0.0452,-0.0729,0.0008,-0.0011,0.0167,-0.1666,0.001,-0.03,0.0451]],[[2,0,22,-2,-2,3,-2,-2,8,-2,10,-2,-2],[0.6031,0.4122,0.9156,-2.0,-2.0,0.0479,-2.0,-2.0,0.4615,-2.0,0.5246,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0,-0.0029,-0.0022,0.0149,-0.0319,-0.0077,-0.0052,-0.0882,0.001,-0.0452,0.001,-0.0074,0.048]],[[2,11,9,-2,-2,-2,19,-2,10,-2,-2],[0.5432,0.664,5.0,-2.0,-2.0,-2.0,0.6635,-2.0,0.0755,-2.0,-2.0],[1,2,3,-1,-1,-1,7,-1,9,-1,-1],[6,5,4,-1,-1,-1,8,-1,10,-1,-1],[-0.0,-0.0028,-0.0024,0.0088,-0.0413,-0.1314,0.0009,-0.1205,0.001,-0.0255,0.046]],[[0,16,-2,12,-2,-2,19,-2,10,-2,-2],[0.0478,-0.767,-2.0,0.8505,-2.0,-2.0,0.5875,-2.0,0.0748,-2.0,-2.0],[1,2,-1,4,-1,-1,7,-1,9,-1,-1],[6,3,-1,5,-1,-1,8,-1,10,-1,-1],[0.0001,-0.0036,0.0294,-0.0041,-0.054,-0.0083,0.0008,0.0658,0.0007,-0.0323,0.0258]],[[5,22,4,-2,-2,6,-2,-2,7,19,-2,-2,7,-2,-2],[-0.2138,0.4614,-0.4053,-2.0,-2.0,0.8687,-2.0,-2.0,6.7054,0.624,-2.0,-2.0,7.1336,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0025,0.0027,0.0625,-0.0025,-0.0036,-0.0194,-0.0602,0.0006,0.0007,0.0477,0.0187,-0.0067,-0.0844,-0.0012]],[[2,9,2,-2,-2,11,-2,-2,5,0,-2,-2,5,-2,-2],[0.6031,5.0,0.3727,-2.0,-2.0,0.2295,-2.0,-2.0,0.1668,0.4759,-2.0,-2.0,0.1687,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,-0.0022,0.0008,0.0141,-0.0953,-0.0038,-0.048,-0.0059,0.0008,0.0011,-0.0369,0.0494,-0.0005,-0.4467,-0.0013]],[[17,13,17,-2,-2,19,-2,-2,11,-2,5,-2,-2],[0.0491,0.0087,-0.0029,-2.0,-2.0,0.9288,-2.0,-2.0,0.37,-2.0,0.1662,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0,-0.002,-0.0035,-0.0316,-0.1149,-0.0008,-0.0134,0.0831,0.0007,0.0448,0.0006,0.0327,-0.0378]],[[2,16,15,-2,-2,22,-2,-2,7,16,-2,-2,11,-2,-2],[0.1632,-0.1176,0.0178,-2.0,-2.0,0.95,-2.0,-2.0,6.6646,-0.0974,-2.0,-2.0,0.1831,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,-0.0028,-0.0023,-0.0384,0.0039,-0.0071,-0.0636,-0.0258,0.0006,0.0007,0.0224,0.0241,-0.0059,-0.0066,-0.0516]],[[17,4,-2,19,-2,-2,0,19,-2,-2,17,-2,-2],[-0.1632,-0.5361,-2.0,0.9144,-2.0,-2.0,0.0121,0.8216,-2.0,-2.0,-0.1,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0,-0.0033,0.0339,-0.004,-0.0568,-0.0185,0.0005,-0.0042,-0.0293,-0.0683,0.0006,0.0619,0.0114]],[[10,22,12,-2,-2,8,-2,-2,22,-2,11,-2,-2],[0.5242,0.9659,0.0165,-2.0,-2.0,0.8357,-2.0,-2.0,0.5895,-2.0,0.473,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0,-0.0015,0.0008,-0.019,0.0375,-0.0028,-0.0292,-0.2851,0.0006,-0.0777,0.0008,0.0372,0.0348]],[[10,8,9,-2,-2,-2,18,-2,2,-2,-2],[0.5166,0.8759,3.5,-2.0,-2.0,-2.0,0.4634,-2.0,0.4907,-2.0,-2.0],[1,2,3,-1,-1,-1,7,-1,9,-1,-1],[6,5,4,-1,-1,-1,8,-1,10,-1,-1],[-0.0,-0.0018,-0.0014,0.0111,-0.0342,-0.149,0.0007,0.0498,0.0006,-0.0333,0.0412]],[[11,22,4,-2,-2,4,-2,-2,13,3,-2,-2,18,-2,-2],[0.0119,0.4614,-0.034,-2.0,-2.0,-0.472,-2.0,-2.0,0.2947,5.9121,-2.0,-2.0,0.7514,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0024,0.0013,0.0283,-0.0239,-0.0035,-0.0084,-0.059,0.0004,0.0006,0.0215,-0.0632,-0.0018,-0.0692,0.0319]],[[11,4,17,-2,-2,19,-2,-2,19,-2,19,-2,-2],[0.0243,-0.4662,-0.4022,-2.0,-2.0,0.9142,-2.0,-2.0,0.6001,-2.0,0.6872,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0001,-0.0019,0.0026,0.0026,0.1069,-0.0029,-0.0459,0.0011,0.0004,0.0567,0.0003,-0.0314,0.0156]],[[10,12,10,-2,-2,22,-2,-2,19,-2,2,-2,-2],[0.5242,0.0338,0.4084,-2.0,-2.0,0.9659,-2.0,-2.0,0.6672,-2.0,0.3022,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0001,-0.0013,-0.0028,-0.0252,-0.1461,0.0004,0.0371,-0.0165,0.0007,0.0837,0.0006,-0.035,0.0385]],[[17,22,19,-2,-2,16,-2,-2,19,-2,10,-2,-2],[-0.1668,0.4721,0.8202,-2.0,-2.0,-0.5394,-2.0,-2.0,0.5825,-2.0,0.0165,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0,-0.0022,0.0041,-0.0108,0.0587,-0.0034,0.007,-0.0605,0.0003,0.0789,0.0002,-0.0236,0.0116]],[[11,19,22,-2,-2,12,-2,-2,7,11,-2,-2,14,-2,-2],[0.0243,0.919,0.1629,-2.0,-2.0,0.0463,-2.0,-2.0,6.6801,0.0543,-2.0,-2.0,0.0045,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0021,-0.0026,0.0048,-0.0478,0.0002,-0.0213,0.0517,0.0004,0.0005,0.0527,0.0119,-0.005,-0.0838,0.0153]],[[2,4,-2,19,-2,-2,19,-2,8,-2,-2],[0.5546,-0.5361,-2.0,0.5846,-2.0,-2.0,0.6643,-2.0,0.4198,-2.0,-2.0],[1,2,-1,4,-1,-1,7,-1,9,-1,-1],[6,3,-1,5,-1,-1,8,-1,10,-1,-1],[0.0,-0.0013,0.0425,-0.0017,0.0323,-0.0219,0.0005,-0.0982,0.0006,-0.0579,0.0346]],[[0,19,17,-2,-2,16,-2,-2,17,1,-2,-2,-2],[0.7336,0.5849,-0.1502,-2.0,-2.0,-0.5279,-2.0,-2.0,0.3081,0.7596,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,-1],[0.0001,-0.0009,0.0053,-0.008,0.0745,-0.0012,0.0425,-0.0189,0.0006,0.0007,-0.0876,0.0416,-0.1286]],[[2,22,15,-2,-2,19,-2,-2,16,19,-2,-2,-2],[0.5181,0.9877,0.3729,-2.0,-2.0,0.6055,-2.0,-2.0,0.2853,0.6657,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,-1],[-0.0,-0.0014,0.0007,0.014,-0.0398,-0.0025,0.0498,-0.0369,0.0004,0.0005,-0.0311,0.027,-0.1028]],[[11,4,9,-2,-2,16,-2,-2,17,22,-2,-2,4,-2,-2],[0.7748,0.0357,5.0,-2.0,-2.0,0.1329,-2.0,-2.0,0.2276,0.4773,-2.0,-2.0,0.1864,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,-0.0013,-0.0011,0.0068,-0.0267,-0.0067,-0.2655,0.0045,0.0004,0.0006,-0.0317,0.0436,-0.0007,-0.0771,0.0532]],[[0,13,4,-2,-2,-2,19,-2,16,-2,-2],[0.0087,0.9983,-0.153,-2.0,-2.0,-2.0,0.5856,-2.0,-0.1604,-2.0,-2.0],[1,2,3,-1,-1,-1,7,-1,9,-1,-1],[6,5,4,-1,-1,-1,8,-1,10,-1,-1],[0.0001,-0.0021,-0.0026,-0.0341,-0.0515,0.0233,0.0004,0.0639,0.0003,0.0225,0.0051]],[[10,22,19,-2,-2,2,-2,-2,19,9,-2,-2,5,-2,-2],[0.023,0.8504,0.9144,-2.0,-2.0,0.2248,-2.0,-2.0,0.6601,5.0,-2.0,-2.0,-0.1183,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0016,0.0017,-0.0066,0.0863,-0.0029,-0.0424,-0.0774,0.0004,-0.0039,0.0426,-0.1003,0.0005,0.0276,0.0153]],[[6,4,4,-2,-2,4,-2,-2,11,18,-2,-2,22,-2,-2],[0.8782,-0.1671,-0.2292,-2.0,-2.0,-0.1273,-2.0,-2.0,0.7639,0.6754,-2.0,-2.0,0.6303,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,0.0005,0.0026,-0.0021,0.0894,0.0002,-0.0507,0.0146,-0.0011,-0.0027,-0.0914,-0.0267,-0.0,-0.0489,0.0136]],[[11,22,-2,19,-2,-2,3,17,-2,-2,-2],[0.006,0.0699,-2.0,0.9143,-2.0,-2.0,6.5391,-0.3353,-2.0,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,-1],[-0.0,-0.0017,-0.0608,-0.0011,-0.0346,0.0283,0.0002,0.0003,0.0965,0.0083,-0.0719]],[[6,4,-2,17,-2,-2,4,15,-2,-2,4,-2,-2],[0.953,-0.5311,-2.0,-0.1668,-2.0,-2.0,-0.0025,0.2723,-2.0,-2.0,0.1354,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[0.0001,0.0004,0.0431,0.0004,-0.0347,0.0188,-0.0011,-0.003,-0.0267,-0.122,0.0002,0.0294,-0.0525]],[[22,19,-2,-2,19,-2,22,-2,-2],[0.0696,0.7223,-2.0,-2.0,0.5798,-2.0,0.4403,-2.0,-2.0],[1,2,-1,-1,5,-1,7,-1,-1],[4,3,-1,-1,6,-1,8,-1,-1],[-0.0001,-0.005,-0.0217,-0.0718,0.0,0.0521,-0.0,0.0254,-0.0053]],[[4,-2,17,19,-2,-2,16,-2,-2],[-0.5361,-2.0,-0.1632,0.919,-2.0,-2.0,-0.154,-2.0,-2.0],[1,-1,3,4,-1,-1,7,-1,-1],[2,-1,6,5,-1,-1,8,-1,-1],[0.0002,0.0398,0.0001,-0.0016,-0.0415,0.028,0.0003,0.0285,0.0053]],[[17,4,12,-2,-2,19,-2,-2,22,-2,11,-2,-2],[-0.1632,-0.4711,0.0988,-2.0,-2.0,0.9351,-2.0,-2.0,0.1014,-2.0,0.0795,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0001,-0.0016,0.0013,-0.0115,0.0501,-0.0024,-0.0451,0.0265,0.0002,-0.0624,0.0002,0.0313,0.0017]],[[2,0,9,-2,-2,16,-2,-2,19,-2,4,-2,-2],[0.5428,0.3775,3.5,-2.0,-2.0,0.0685,-2.0,-2.0,0.6672,-2.0,0.1333,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0002,-0.0014,-0.0007,0.0191,-0.0281,-0.0069,-0.0755,-0.0123,0.0002,-0.0738,0.0003,0.0305,-0.0591]],[[1,17,22,-2,-2,19,-2,-2,5,16,-2,-2,19,-2,-2],[0.7979,0.1603,0.0686,-2.0,-2.0,0.8796,-2.0,-2.0,0.1662,-0.1508,-2.0,-2.0,0.9401,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,-0.0013,-0.0009,-0.0475,-0.0079,-0.0069,-0.143,0.0608,0.0004,0.0006,-0.0488,0.0418,-0.0008,-0.0155,-0.1582]],[[18,14,8,-2,-2,-2,0,22,-2,-2,22,-2,-2],[0.4483,0.2231,0.0099,-2.0,-2.0,-2.0,0.733,0.983,-2.0,-2.0,0.4773,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,11,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,12,-1,-1],[0.0001,0.0028,0.0014,-0.0075,0.0714,0.0858,-0.0,-0.0013,0.0165,-0.0464,0.0005,-0.0368,0.0416]],[[0,8,6,-2,-2,-2,4,11,-2,-2,19,-2,-2],[0.7336,0.9448,0.9657,-2.0,-2.0,-2.0,0.1338,0.7572,-2.0,-2.0,0.8618,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,11,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0,-0.001,-0.0008,-0.0034,-0.0339,-0.1219,0.0005,0.0006,-0.0442,0.0497,-0.0004,-0.164,0.0105]],[[4,17,14,-2,-2,-2,10,12,-2,-2,1,-2,-2],[-0.4711,-0.4027,0.006,-2.0,-2.0,-2.0,0.5196,0.0165,-2.0,-2.0,0.5591,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,11,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,12,-1,-1],[0.0,0.0031,0.0004,0.0285,-0.0675,0.1255,-0.0001,-0.0012,-0.0353,-0.0002,0.0003,0.023,0.0175]],[[6,7,18,-2,-2,14,-2,-2,18,16,-2,-2,22,-2,-2],[0.8782,2.8038,0.2512,-2.0,-2.0,0.0519,-2.0,-2.0,0.6754,0.016,-2.0,-2.0,0.365,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0,0.0004,0.0002,-0.0285,0.0126,0.0037,-0.0061,0.0773,-0.0009,-0.0064,-0.0876,-0.0027,-0.0006,0.0247,-0.027]],[[19,-2,19,-2,7,-2,-2],[0.5563,-2.0,0.6177,-2.0,7.4467,-2.0,-2.0],[1,-1,3,-1,5,-1,-1],[2,-1,4,-1,6,-1,-1],[-0.0,0.0549,-0.0001,-0.0529,-0.0,0.0006,-0.0494]],[[6,19,-2,19,-2,-2,18,16,-2,-2,0,-2,-2],[0.895,0.5563,-2.0,0.6249,-2.0,-2.0,0.6754,0.0127,-2.0,-2.0,0.127,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[0.0,0.0004,0.0414,0.0003,-0.0444,0.0144,-0.001,-0.0062,-0.0846,0.0175,-0.0007,-0.0353,-0.0013]],[[10,11,5,-2,-2,-2,5,0,-2,-2,5,-2,-2],[0.0165,0.3397,-0.0189,-2.0,-2.0,-2.0,-0.4512,0.0494,-2.0,-2.0,-0.3029,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,11,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0,-0.0016,-0.0012,-0.0271,0.0834,-0.0553,0.0003,0.0037,0.0026,0.0795,0.0002,-0.0731,0.0094]],[[1,4,4,-2,-2,19,-2,-2,7,7,-2,-2,-2],[0.7979,-0.1478,-0.2291,-2.0,-2.0,0.5818,-2.0,-2.0,4.9735,0.9887,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,-1],[-0.0001,-0.0011,-0.0002,-0.0197,0.0339,-0.0025,0.0233,-0.0381,0.0002,0.0003,0.0086,0.0457,-0.0427]],[[10,8,13,-2,-2,-2,22,-2,4,-2,-2],[0.5242,0.8809,0.9983,-2.0,-2.0,-2.0,0.5935,-2.0,-0.0677,-2.0,-2.0],[1,2,3,-1,-1,-1,7,-1,9,-1,-1],[6,5,4,-1,-1,-1,8,-1,10,-1,-1],[-0.0001,-0.0011,-0.0009,-0.0154,0.0475,-0.1067,0.0004,-0.0587,0.0005,0.0489,0.0287]],[[16,-2,7,19,-2,-2,-2],[-0.767,-2.0,7.5187,0.5846,-2.0,-2.0,-2.0],[1,-1,3,4,-1,-1,-1],[2,-1,6,5,-1,-1,-1],[0.0,0.0576,-0.0,-0.0,0.0488,-0.0022,-0.057]],[[22,4,4,-2,-2,5,-2,-2,16,17,-2,-2,11,-2,-2],[0.9899,-0.1328,-0.2292,-2.0,-2.0,-0.06,-2.0,-2.0,0.0883,0.1417,-2.0,-2.0,0.7297,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,0.0007,0.0034,-0.0007,0.0827,0.0001,-0.0374,0.0157,-0.0004,-0.0015,-0.0227,-0.07,0.0004,0.0727,0.0224]],[[16,-2,19,-2,10,-2,-2],[-0.767,-2.0,0.573,-2.0,0.0165,-2.0,-2.0],[1,-1,3,-1,5,-1,-1],[2,-1,4,-1,6,-1,-1],[0.0001,0.0479,0.0001,0.0447,0.0,-0.0239,0.0116]],[[7,6,11,-2,-2,17,-2,-2,-2],[7.5267,0.8519,0.4954,-2.0,-2.0,0.2961,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,-1],[0.0001,0.0002,0.0005,0.0213,0.0123,-0.0006,-0.0114,-0.1886,-0.0603]],[[22,16,-2,-2,13,4,-2,-2,5,-2,-2],[0.0696,-0.3403,-2.0,-2.0,0.9981,-0.2347,-2.0,-2.0,0.1132,-2.0,-2.0],[1,2,-1,-1,5,6,-1,-1,9,-1,-1],[4,3,-1,-1,8,7,-1,-1,10,-1,-1],[-0.0,-0.0042,-0.0205,-0.0635,0.0,-0.0,-0.0219,0.0071,0.004,0.0593,-0.0269]],[[19,11,22,-2,-2,22,-2,-2,22,-2,10,-2,-2],[0.8943,0.0243,0.2428,-2.0,-2.0,0.4051,-2.0,-2.0,0.4573,-2.0,0.0165,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0,-0.0003,-0.0019,0.0041,-0.0503,-0.0001,-0.0616,0.0014,0.0006,0.0606,0.0003,-0.0329,0.0367]],[[22,17,-2,-2,22,18,-2,-2,0,-2,-2],[0.0696,-0.1868,-2.0,-2.0,0.2267,0.8787,-2.0,-2.0,0.7005,-2.0,-2.0],[1,2,-1,-1,5,6,-1,-1,9,-1,-1],[4,3,-1,-1,8,7,-1,-1,10,-1,-1],[-0.0,-0.0038,-0.019,-0.0631,0.0,0.0053,0.0203,0.0477,-0.0,-0.0113,0.0206]],[[4,-2,18,19,-2,-2,18,-2,-2],[-0.5363,-2.0,0.2198,0.5595,-2.0,-2.0,0.2867,-2.0,-2.0],[1,-1,3,4,-1,-1,7,-1,-1],[2,-1,6,5,-1,-1,8,-1,-1],[-0.0,0.0452,-0.0001,-0.0049,-0.0131,-0.073,-0.0,0.0362,-0.0029]],[[16,-2,22,-2,6,-2,-2],[-0.767,-2.0,0.0696,-2.0,0.8524,-2.0,-2.0],[1,-1,3,-1,5,-1,-1],[2,-1,4,-1,6,-1,-1],[0.0001,0.0569,-0.0,-0.0575,0.0001,0.0125,-0.0164]],[[2,9,2,-2,-2,22,-2,-2,19,-2,5,-2,-2],[0.5546,5.0,0.2847,-2.0,-2.0,0.8393,-2.0,-2.0,0.6671,-2.0,0.167,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0,-0.0009,0.0013,0.0238,-0.0642,-0.0019,-0.058,-0.0178,0.0003,-0.039,0.0003,0.0363,-0.0192]],[[16,19,15,-2,-2,22,-2,-2,-2],[0.2929,0.8999,0.7215,-2.0,-2.0,0.4547,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,-1],[-0.0,-0.0,-0.0003,-0.0166,0.025,0.0008,0.0595,0.0276,-0.0867]],[[4,9,-2,12,-2,-2,4,11,-2,-2,4,-2,-2],[-0.4628,3.5,-2.0,0.1355,-2.0,-2.0,-0.2347,0.1057,-2.0,-2.0,-0.2164,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[0.0001,0.0032,0.0855,-0.0001,-0.0648,0.0351,0.0001,-0.0015,-0.016,-0.0615,0.0003,0.083,0.0049]],[[19,7,17,-2,-2,0,-2,-2,9,16,-2,-2,16,-2,-2],[0.8943,0.2132,0.2361,-2.0,-2.0,0.2248,-2.0,-2.0,3.5,-0.3217,-2.0,-2.0,-0.2257,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,-0.0005,-0.0013,-0.0176,-0.1693,0.0002,0.0633,-0.0002,0.0006,0.0013,0.0787,0.0492,0.0001,-0.0337,0.0281]],[[10,9,22,-2,-2,14,-2,-2,5,-2,0,-2,-2],[0.5033,3.5,0.7372,-2.0,-2.0,0.0161,-2.0,-2.0,-0.0465,-2.0,0.5887,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0,-0.0006,0.0014,0.0533,-0.0074,-0.0015,-0.0552,0.0082,0.0002,0.0475,0.0001,-0.0483,0.0175]],[[15,4,17,-2,-2,17,-2,-2,11,18,-2,-2,18,-2,-2],[0.0124,-0.0999,-0.1247,-2.0,-2.0,-0.0258,-2.0,-2.0,0.0795,0.8558,-2.0,-2.0,0.3545,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,-0.0011,-0.0016,-0.0227,-0.0687,0.001,0.0268,0.0117,0.0001,0.0034,0.065,-0.0218,-0.0001,-0.0313,0.0004]],[[19,16,3,-2,-2,14,-2,-2,22,-2,0,-2,-2],[0.8943,-0.3069,0.9572,-2.0,-2.0,0.0502,-2.0,-2.0,0.4573,-2.0,0.0087,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0001,-0.0004,-0.0025,-0.0279,-0.066,-0.0001,-0.0195,0.0254,0.0005,0.0423,0.0003,-0.0403,0.0353]],[[16,-2,22,0,-2,-2,2,-2,-2],[-0.767,-2.0,0.5505,0.746,-2.0,-2.0,0.0158,-2.0,-2.0],[1,-1,3,4,-1,-1,7,-1,-1],[2,-1,6,5,-1,-1,8,-1,-1],[0.0,0.0393,-0.0,0.0023,0.0308,-0.0197,-0.0001,-0.0361,0.0033]],[[10,9,4,-2,-2,1,-2,-2,5,22,-2,-2,1,-2,-2],[0.0165,3.5,-0.3928,-2.0,-2.0,0.7208,-2.0,-2.0,-0.1185,0.9659,-2.0,-2.0,0.4954,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,-0.0009,0.0009,0.0524,-0.0094,-0.0018,-0.0548,0.0208,0.0003,0.0034,0.0716,0.0146,-0.0,-0.0455,0.0062]],[[13,18,3,-2,-2,10,-2,-2,16,-2,7,-2,-2],[0.0176,0.722,0.9071,-2.0,-2.0,0.0165,-2.0,-2.0,-0.5292,-2.0,2.5272,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0,-0.0006,-0.0025,-0.003,-0.068,-0.0002,-0.0383,0.0059,0.0004,0.0673,0.0003,0.0041,0.0428]],[[19,-2,4,9,-2,-2,18,-2,-2],[0.5563,-2.0,-0.4711,3.5,-2.0,-2.0,0.2172,-2.0,-2.0],[1,-1,3,4,-1,-1,7,-1,-1],[2,-1,6,5,-1,-1,8,-1,-1],[-0.0,0.0356,-0.0001,0.0024,0.0731,-0.0147,-0.0002,-0.0589,-0.0041]],[[13,14,18,-2,-2,2,-2,-2,3,22,-2,-2,18,-2,-2],[0.2812,0.0492,0.3546,-2.0,-2.0,0.0184,-2.0,-2.0,0.3744,0.1005,-2.0,-2.0,0.7061,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0,0.0001,-0.0001,-0.0316,-0.0006,0.0007,-0.037,0.0372,-0.0015,-0.0006,0.0349,-0.0259,-0.004,-0.0845,0.0533]],[[4,9,-2,12,-2,-2,4,22,-2,-2,4,-2,-2],[-0.4612,3.5,-2.0,0.1401,-2.0,-2.0,-0.2291,0.4594,-2.0,-2.0,-0.2182,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[0.0001,0.003,0.0855,-0.0003,-0.0644,0.0296,0.0,-0.0014,0.0311,-0.0383,0.0002,0.1044,0.0026]],[[18,22,22,-2,-2,16,-2,-2,22,4,-2,-2,19,-2,-2],[0.4451,0.9889,0.666,-2.0,-2.0,-0.3176,-2.0,-2.0,0.99,-0.1658,-2.0,-2.0,0.6632,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,0.0019,-0.0018,0.0122,-0.0419,0.0041,-0.0172,0.0503,0.0001,0.0006,0.0374,0.0068,-0.0003,-0.0677,-0.0092]],[[16,-2,18,8,-2,-2,19,-2,-2],[-0.7605,-2.0,0.4483,0.0085,-2.0,-2.0,0.6539,-2.0,-2.0],[1,-1,3,4,-1,-1,7,-1,-1],[2,-1,6,5,-1,-1,8,-1,-1],[0.0,0.0472,-0.0,0.0021,-0.0007,0.0612,-0.0001,-0.0436,-0.0038]],[[13,6,16,-2,-2,4,-2,-2,19,16,-2,-2,-2],[0.9983,0.8782,-0.0982,-2.0,-2.0,-0.0034,-2.0,-2.0,0.9146,-0.2649,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,-1],[0.0,-0.0,0.0003,0.0151,0.0027,-0.0007,-0.033,-0.0031,0.0032,0.0001,-0.0339,0.0414,0.0966]],[[7,0,7,-2,-2,3,-2,-2,6,2,-2,-2,17,-2,-2],[0.4634,0.733,0.0548,-2.0,-2.0,0.9639,-2.0,-2.0,0.2567,0.8681,-2.0,-2.0,0.3081,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,-0.0005,-0.0012,-0.0081,-0.2259,-0.0,0.0029,-0.3332,0.0004,0.0045,0.0944,0.0518,0.0002,0.018,-0.1609]],[[3,3,4,-2,-2,7,-2,-2,9,16,-2,-2,15,-2,-2],[1.2551,0.9412,-0.4612,-2.0,-2.0,0.34,-2.0,-2.0,5.0,-0.0757,-2.0,-2.0,0.0334,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,-0.0001,0.0,0.0228,-0.0025,-0.0014,-0.0999,-0.0176,0.0013,0.0046,0.0546,0.0103,0.0008,0.0657,0.0114]],[[3,18,-2,3,-2,-2,11,12,-2,-2,4,-2,-2],[0.6528,0.1967,-2.0,0.5895,-2.0,-2.0,0.0648,0.0316,-2.0,-2.0,-0.2961,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[0.0,-0.0003,-0.0448,-0.0003,-0.0056,-0.124,0.0006,0.0061,0.0061,0.1209,0.0004,-0.0761,0.0178]],[[22,16,-2,-2,5,13,-2,-2,4,-2,-2],[0.0699,-0.2927,-2.0,-2.0,0.1662,0.9983,-2.0,-2.0,0.1896,-2.0,-2.0],[1,2,-1,-1,5,6,-1,-1,9,-1,-1],[4,3,-1,-1,8,7,-1,-1,10,-1,-1],[-0.0001,-0.0045,-0.0315,-0.0717,0.0,0.0002,0.0047,0.045,-0.0012,-0.1003,0.0481]],[[7,17,-2,19,-2,-2,4,-2,1,-2,-2],[2.0221,-0.6002,-2.0,0.582,-2.0,-2.0,-0.1857,-2.0,0.59,-2.0,-2.0],[1,2,-1,4,-1,-1,7,-1,9,-1,-1],[6,3,-1,5,-1,-1,8,-1,10,-1,-1],[-0.0,-0.0001,-0.038,-0.0001,0.0499,-0.0052,0.0022,0.0684,0.0008,-0.0303,0.0459]],[[14,18,7,-2,-2,22,-2,-2,3,7,-2,-2,15,-2,-2],[0.0529,0.6975,3.8407,-2.0,-2.0,0.9983,-2.0,-2.0,2.5968,2.8012,-2.0,-2.0,0.0966,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,-0.0003,-0.0023,-0.024,-0.0633,0.0001,0.0261,-0.0224,0.0005,0.0003,0.0021,0.0696,0.0051,0.1094,0.0162]],[[12,2,19,-2,-2,0,-2,-2,18,-2,19,-2,-2],[0.9216,0.3618,0.6478,-2.0,-2.0,0.4873,-2.0,-2.0,0.8417,-2.0,0.9193,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0,-0.0,-0.0009,0.0136,-0.0184,0.0002,0.021,0.0092,0.0019,0.0609,0.0008,-0.0206,0.0745]],[[16,-2,17,-2,19,-2,-2],[-0.767,-2.0,-0.4829,-2.0,0.7233,-2.0,-2.0],[1,-1,3,-1,5,-1,-1],[2,-1,4,-1,6,-1,-1],[0.0,0.0354,-0.0,-0.0355,0.0,-0.0179,0.006]],[[22,17,-2,-2,22,-2,4,-2,-2],[0.0696,-0.2168,-2.0,-2.0,0.2253,-2.0,-0.2468,-2.0,-2.0],[1,2,-1,-1,5,-1,7,-1,-1],[4,3,-1,-1,6,-1,8,-1,-1],[0.0,-0.0032,-0.0169,-0.0716,0.0001,0.0341,-0.0,-0.019,0.0055]],[[19,22,-2,-2,18,-2,18,-2,-2],[0.5846,0.7759,-2.0,-2.0,0.2198,-2.0,0.3442,-2.0,-2.0],[1,2,-1,-1,5,-1,7,-1,-1],[4,3,-1,-1,6,-1,8,-1,-1],[-0.0001,0.0043,0.0015,0.067,-0.0001,-0.055,-0.0001,0.0218,-0.0052]],[[16,-2,18,-2,17,-2,-2],[-0.7551,-2.0,0.2158,-2.0,0.26,-2.0,-2.0],[1,-1,3,-1,5,-1,-1],[2,-1,4,-1,6,-1,-1],[0.0001,0.0424,0.0,-0.0425,0.0001,0.0057,-0.0491]],[[3,16,22,-2,-2,22,-2,-2,-2],[6.3383,0.203,0.0699,-2.0,-2.0,0.9315,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,-1],[-0.0,-0.0,0.0001,-0.0283,0.0048,-0.0014,0.0226,-0.1154,-0.0431]],[[19,-2,19,-2,4,-2,-2],[0.5567,-2.0,0.6269,-2.0,-0.4612,-2.0,-2.0],[1,-1,3,-1,5,-1,-1],[2,-1,4,-1,6,-1,-1],[0.0002,0.0384,0.0001,-0.0333,0.0001,0.0426,0.0016]],[[6,7,10,-2,-2,-2,17,4,-2,-2,-2],[0.9272,7.3261,0.0107,-2.0,-2.0,-2.0,0.2987,-0.0032,-2.0,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,-1],[-0.0,0.0002,0.0003,-0.0135,0.0163,-0.0351,-0.0007,-0.0006,-0.027,0.0096,-0.11]],[[6,17,5,-2,-2,8,-2,-2,18,-2,17,-2,-2],[0.927,-0.0098,-0.1889,-2.0,-2.0,0.1731,-2.0,-2.0,0.6648,-2.0,0.2954,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0,0.0003,0.0017,0.006,0.0564,0.0,-0.0243,0.01,-0.0007,-0.0584,-0.0005,-0.0094,-0.0961]],[[7,22,16,-2,-2,6,-2,-2,-2],[7.5187,0.0696,-0.4702,-2.0,-2.0,0.9529,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,-1],[-0.0,0.0,-0.0036,-0.0174,-0.0816,0.0001,0.0076,-0.0169,-0.0496]],[[0,19,21,-2,-2,22,-2,-2,22,-2,19,-2,-2],[0.7336,0.8523,0.5,-2.0,-2.0,0.9685,-2.0,-2.0,0.4209,-2.0,0.6828,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0001,-0.0006,-0.0015,-0.024,0.0408,0.0007,0.0472,-0.0194,0.0002,-0.0422,0.0002,-0.1706,0.0262]],[[11,0,15,-2,-2,6,-2,-2,8,19,-2,-2,19,-2,-2],[0.5563,0.3436,0.2482,-2.0,-2.0,0.4384,-2.0,-2.0,0.6129,0.7665,-2.0,-2.0,0.6694,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0007,-0.0003,-0.0073,0.0327,-0.0049,0.0113,-0.0676,0.0002,0.0038,-0.0039,0.0721,0.0001,-0.0676,0.0147]],[[0,9,12,-2,-2,22,-2,-2,19,-2,17,-2,-2],[0.0087,3.5,0.3798,-2.0,-2.0,0.8004,-2.0,-2.0,0.6001,-2.0,-0.3405,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0001,-0.001,0.0008,-0.0064,0.051,-0.0019,-0.0494,-0.0618,0.0001,0.0435,-0.0,0.0908,-0.0034]],[[14,9,19,-2,-2,19,-2,-2,7,16,-2,-2,5,-2,-2],[0.004,7.0,0.6681,-2.0,-2.0,0.938,-2.0,-2.0,2.8066,-0.5227,-2.0,-2.0,-0.0316,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0003,0.0006,0.0329,0.008,-0.001,-0.0291,-0.2259,0.0004,0.0002,0.0684,0.0053,0.0035,0.0708,0.0097]],[[18,6,-2,-2,18,-2,22,-2,-2],[0.2172,0.1848,-2.0,-2.0,0.2841,-2.0,0.5505,-2.0,-2.0],[1,2,-1,-1,5,-1,7,-1,-1],[4,3,-1,-1,6,-1,8,-1,-1],[0.0001,-0.003,-0.0078,-0.0541,0.0001,0.0367,0.0001,0.0188,-0.0018]],[[18,13,2,-2,-2,-2,22,4,-2,-2,4,-2,-2],[0.4157,0.2067,0.259,-2.0,-2.0,-2.0,0.9919,-0.1112,-2.0,-2.0,0.0044,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,11,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,12,-1,-1],[0.0001,-0.0016,-0.0002,-0.0152,0.0433,-0.063,0.0001,0.0007,0.0334,0.0119,-0.0002,-0.0212,0.0087]],[[14,18,4,-2,-2,3,-2,-2,0,16,-2,-2,5,-2,-2],[0.0502,0.389,-0.0858,-2.0,-2.0,5.9757,-2.0,-2.0,0.0246,-0.2209,-2.0,-2.0,-0.0382,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0003,-0.005,-0.0788,0.0119,-0.0001,-0.0026,-0.0607,0.0006,-0.0018,-0.0349,-0.0688,0.001,0.0377,0.0246]],[[19,5,14,-2,-2,3,-2,-2,13,16,-2,-2,-2],[0.8997,0.1808,0.0528,-2.0,-2.0,0.9277,-2.0,-2.0,0.9981,-0.5279,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,-1],[0.0001,-0.0002,-0.0001,-0.0151,0.0193,-0.0022,-0.1533,0.0226,0.0007,0.0006,0.0349,0.0292,0.0673]],[[22,4,-2,-2,4,4,-2,-2,7,-2,-2],[0.0696,-0.0206,-2.0,-2.0,-0.4612,-0.4809,-2.0,-2.0,7.4677,-2.0,-2.0],[1,2,-1,-1,5,6,-1,-1,9,-1,-1],[4,3,-1,-1,8,7,-1,-1,10,-1,-1],[0.0,-0.0051,-0.0528,-0.0553,0.0001,0.0021,-0.0058,0.1145,0.0,0.0018,-0.0578]],[[16,-2,19,-2,4,-2,-2],[-0.656,-2.0,0.5818,-2.0,-0.4612,-2.0,-2.0],[1,-1,3,-1,5,-1,-1],[2,-1,4,-1,6,-1,-1],[-0.0001,-0.0443,-0.0,0.0423,-0.0001,0.0362,-0.0057]],[[22,6,-2,-2,4,17,-2,-2,17,-2,-2],[0.0696,0.5834,-2.0,-2.0,-0.4631,-0.4007,-2.0,-2.0,-0.1633,-2.0,-2.0],[1,2,-1,-1,5,6,-1,-1,9,-1,-1],[4,3,-1,-1,8,7,-1,-1,10,-1,-1],[-0.0,-0.005,-0.0669,-0.0392,0.0001,0.0021,0.0017,0.0962,0.0,-0.033,0.0051]],[[13,17,-2,13,-2,-2,19,13,-2,-2,-2],[0.2959,-0.5918,-2.0,0.2582,-2.0,-2.0,0.9256,0.4242,-2.0,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,-1],[0.0,0.0001,0.0427,0.0001,0.0013,0.1197,-0.001,-0.0015,-0.0721,-0.02,0.0699]],[[22,16,-2,-2,18,9,-2,-2,22,-2,-2],[0.0696,-0.2427,-2.0,-2.0,0.3442,4.5,-2.0,-2.0,0.3591,-2.0,-2.0],[1,2,-1,-1,5,6,-1,-1,9,-1,-1],[4,3,-1,-1,8,7,-1,-1,10,-1,-1],[-0.0,-0.003,-0.0195,-0.0686,0.0,0.0023,0.0433,-0.0157,-0.0,0.0222,-0.0039]],[[19,-2,18,16,-2,-2,19,-2,-2],[0.5818,-2.0,0.2577,-0.2831,-2.0,-2.0,0.6406,-2.0,-2.0],[1,-1,3,4,-1,-1,7,-1,-1],[2,-1,6,5,-1,-1,8,-1,-1],[-0.0001,0.0409,-0.0002,-0.0046,0.0067,-0.0796,-0.0001,-0.0326,-0.0021]],[[18,14,5,-2,-2,9,-2,-2,7,3,-2,-2,7,-2,-2],[0.4733,0.0585,-0.0576,-2.0,-2.0,6.0,-2.0,-2.0,6.4358,4.5401,-2.0,-2.0,7.19,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0002,0.0018,-0.0002,-0.0212,0.0493,0.0044,0.0631,0.0164,0.0001,0.0001,0.0025,0.0446,-0.0034,-0.0801,0.0432]]]},"L":{"b":-1.3035,"t":[[[3,10,16,-2,-2,22,-2,-2,7,19,-2,-2,2,-2,-2],[1.6043,0.3361,-0.2252,-2.0,-2.0,0.9261,-2.0,-2.0,1.9688,0.8359,-2.0,-2.0,0.7329,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,-0.0051,0.0348,0.26,0.1397,-0.0067,0.0395,-0.0532,0.0364,0.0289,0.2331,0.1266,0.044,0.2081,0.2756]],[[3,10,16,-2,-2,22,-2,-2,3,12,-2,-2,1,-2,-2],[1.6043,0.4451,-0.1877,-2.0,-2.0,0.9261,-2.0,-2.0,1.9644,0.478,-2.0,-2.0,0.6325,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0002,-0.0045,0.0244,0.2093,0.0794,-0.0064,0.0399,-0.052,0.0343,0.0271,0.168,0.018,0.0394,0.1167,0.2188]],[[10,10,8,-2,-2,7,-2,-2,10,11,-2,-2,7,-2,-2],[0.6022,0.3361,0.6517,-2.0,-2.0,1.8518,-2.0,-2.0,0.6652,0.9359,-2.0,-2.0,1.5683,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0005,0.0229,0.0327,0.1461,0.1935,0.0152,0.0585,0.148,-0.0049,0.003,-0.0337,0.1064,-0.0056,-0.0418,0.1596]],[[7,22,-2,16,-2,-2,3,2,-2,-2,22,-2,-2],[1.3369,0.6335,-2.0,-0.1843,-2.0,-2.0,1.8518,0.9797,-2.0,-2.0,0.9972,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[0.0001,-0.0038,0.1985,-0.0049,0.1306,-0.035,0.025,0.0118,0.0358,0.1469,0.0346,0.1744,0.1284]],[[3,22,-2,10,-2,-2,5,11,-2,-2,12,-2,-2],[1.6471,0.6435,-2.0,0.6162,-2.0,-2.0,0.1611,0.9913,-2.0,-2.0,0.2952,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[0.0003,-0.0036,0.1797,-0.0047,0.0494,-0.0435,0.0299,0.0272,0.1369,0.0581,0.0379,0.1815,0.1526]],[[7,22,-2,10,-2,-2,3,4,-2,-2,22,-2,-2],[1.3763,0.6204,-2.0,0.6024,-2.0,-2.0,1.8127,-0.0495,-2.0,-2.0,0.9972,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0003,-0.0038,0.1586,-0.0047,0.0485,-0.0422,0.0224,0.0093,0.0907,0.0273,0.0301,0.1394,0.1049]],[[3,5,13,-2,-2,22,-2,-2,22,3,-2,-2,6,-2,-2],[1.3845,-0.0516,0.0204,-2.0,-2.0,0.8076,-2.0,-2.0,0.9175,1.756,-2.0,-2.0,0.3493,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,-0.0037,0.0259,0.0744,0.1362,-0.005,0.0936,-0.0411,0.0242,0.0314,0.12,0.1372,0.0183,0.1354,0.0621]],[[8,3,16,-2,-2,15,-2,-2,3,10,-2,-2,6,-2,-2],[0.8187,1.9689,-0.0477,-2.0,-2.0,0.1653,-2.0,-2.0,1.6492,0.6149,-2.0,-2.0,0.5578,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0004,0.0166,0.0123,0.1115,0.027,0.0266,0.0626,0.1213,-0.0026,-0.0044,0.0577,-0.0375,0.0297,0.1098,0.1298]],[[3,22,22,-2,-2,10,-2,-2,22,4,-2,-2,5,-2,-2],[1.5667,0.7943,0.6204,-2.0,-2.0,0.4432,-2.0,-2.0,0.9392,0.1218,-2.0,-2.0,0.1552,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0031,0.019,0.1347,0.0595,-0.0045,0.073,-0.0388,0.023,0.0283,0.1193,0.0971,0.0169,0.0531,0.1346]],[[3,22,-2,10,-2,-2,16,11,-2,-2,11,-2,-2],[1.5667,0.6414,-2.0,0.6162,-2.0,-2.0,0.1566,0.9905,-2.0,-2.0,0.9981,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0001,-0.003,0.1276,-0.0038,0.0349,-0.0385,0.0214,0.0195,0.0943,0.0248,0.028,0.0913,0.1374]],[[22,12,3,-2,-2,22,-2,-2,0,10,-2,-2,22,-2,-2],[0.9261,0.2845,1.5622,-2.0,-2.0,0.8938,-2.0,-2.0,0.7873,0.5916,-2.0,-2.0,0.9531,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0002,0.013,0.0107,0.0373,0.0969,0.0213,0.0711,0.1755,-0.0033,0.0058,0.0545,-0.0228,-0.0065,-0.0078,-0.0528]],[[22,3,22,-2,-2,2,-2,-2,3,10,-2,-2,13,-2,-2],[0.9261,1.6702,0.6204,-2.0,-2.0,0.7798,-2.0,-2.0,1.8891,0.4432,-2.0,-2.0,0.2524,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0004,0.0124,0.0082,0.1103,0.0286,0.0235,0.0658,0.1025,-0.0034,-0.0044,0.0473,-0.0404,0.0173,0.0822,0.0214]],[[10,10,6,-2,-2,17,-2,-2,22,1,-2,-2,1,-2,-2],[0.6149,0.3445,0.607,-2.0,-2.0,0.149,-2.0,-2.0,0.9261,0.9875,-2.0,-2.0,0.7928,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,0.012,0.0183,0.0964,0.0577,0.0077,0.0027,0.068,-0.003,0.0089,0.0293,0.0799,-0.0053,0.0134,-0.0464]],[[3,5,13,-2,-2,22,-2,-2,15,-2,3,-2,-2],[1.5667,-0.0542,0.0204,-2.0,-2.0,0.7943,-2.0,-2.0,0.2693,-2.0,1.9721,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0001,-0.0023,0.0155,0.0322,0.0843,-0.0031,0.0539,-0.0301,0.0179,0.0308,0.0195,0.0639,0.0964]],[[7,22,2,-2,-2,0,-2,-2,3,10,-2,-2,13,-2,-2],[1.4581,0.9261,0.4914,-2.0,-2.0,0.798,-2.0,-2.0,1.811,0.4047,-2.0,-2.0,0.2398,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0002,-0.0021,0.0078,0.1028,0.0308,-0.0038,0.0078,-0.0465,0.0148,0.0068,0.0774,0.0088,0.0188,0.0887,0.0392]],[[3,4,-2,8,-2,-2,1,6,-2,-2,16,-2,-2],[1.4581,-0.2246,-2.0,0.9319,-2.0,-2.0,0.9693,0.346,-2.0,-2.0,0.1254,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0002,-0.0023,0.0826,-0.0029,-0.0347,-0.0073,0.0153,0.0108,0.0884,0.0336,0.0199,0.0585,0.103]],[[3,22,-2,10,-2,-2,22,11,-2,-2,3,-2,-2],[1.3974,0.6335,-2.0,0.6162,-2.0,-2.0,0.9164,0.953,-2.0,-2.0,1.965,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0002,-0.0022,0.091,-0.0028,0.0277,-0.0325,0.0131,0.0178,0.065,0.0946,0.0088,0.0127,0.0685]],[[3,1,14,-2,-2,22,-2,-2,5,5,-2,-2,10,-2,-2],[1.5942,0.5561,0.0326,-2.0,-2.0,0.9518,-2.0,-2.0,0.0096,-0.0269,-2.0,-2.0,0.4773,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0,-0.0017,0.0144,0.0417,0.0959,-0.0025,0.0271,-0.0354,0.0134,0.0048,0.0367,-0.0023,0.0151,0.0871,0.0513]],[[3,22,5,-2,-2,1,-2,-2,19,6,-2,-2,19,-2,-2],[1.3428,0.9507,0.2044,-2.0,-2.0,0.8038,-2.0,-2.0,0.8392,0.3177,-2.0,-2.0,0.8769,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,-0.0021,0.0051,0.0384,-0.0536,-0.0037,0.0235,-0.0424,0.0121,0.0162,0.1092,0.0591,0.0084,0.0004,0.0601]],[[7,10,7,-2,-2,0,-2,-2,3,10,-2,-2,17,-2,-2],[1.3929,0.6149,0.7091,-2.0,-2.0,0.6751,-2.0,-2.0,1.9688,0.4773,-2.0,-2.0,0.0643,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,-0.0013,0.0065,0.0588,-0.001,-0.0024,0.1001,-0.0236,0.0098,0.0055,0.0679,0.0097,0.0148,0.0295,0.0816]],[[7,10,17,-2,-2,22,-2,-2,3,14,-2,-2,14,-2,-2],[1.8506,0.6331,0.1412,-2.0,-2.0,0.9261,-2.0,-2.0,1.3446,0.057,-2.0,-2.0,0.1601,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0003,-0.0014,0.0048,0.0042,0.0544,-0.0026,0.0269,-0.0385,0.0111,-0.0005,-0.0685,0.0412,0.0136,0.0748,0.0354]],[[3,0,14,-2,-2,22,-2,-2,15,-2,13,-2,-2],[1.8603,0.6129,0.061,-2.0,-2.0,0.7943,-2.0,-2.0,0.1872,-2.0,0.2524,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0001,-0.0014,0.007,0.0132,0.0569,-0.002,0.0534,-0.0237,0.0125,-0.0046,0.0141,0.0743,0.0191]],[[3,4,14,-2,-2,22,-2,-2,17,-2,22,-2,-2],[1.6815,-0.0899,0.0269,-2.0,-2.0,0.7943,-2.0,-2.0,0.0158,-2.0,0.9814,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0001,-0.0012,0.0128,0.0262,0.0941,-0.0019,0.0524,-0.0223,0.0108,-0.0025,0.0125,0.0779,0.0374]],[[10,17,22,-2,-2,9,-2,-2,22,11,-2,-2,2,-2,-2],[0.6331,0.1473,0.7076,-2.0,-2.0,7.0,-2.0,-2.0,0.9261,0.9802,-2.0,-2.0,0.7343,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0003,0.0064,0.0029,0.0841,0.0055,0.0107,0.0127,0.0664,-0.0015,0.0079,0.0166,0.0756,-0.0032,0.0356,-0.039]],[[3,0,13,-2,-2,22,-2,-2,19,19,-2,-2,1,-2,-2],[1.6471,0.51,0.0232,-2.0,-2.0,0.7943,-2.0,-2.0,0.8471,0.7216,-2.0,-2.0,0.9872,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0,-0.0013,0.0117,0.0263,0.0666,-0.0019,0.0364,-0.023,0.0094,0.0124,0.0891,0.0539,0.0056,-0.0123,0.0607]],[[3,0,22,-2,-2,22,-2,-2,5,3,-2,-2,-2],[1.3974,0.5995,0.9122,-2.0,-2.0,0.9502,-2.0,-2.0,0.1713,1.9626,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,-1],[0.0,-0.0014,0.0093,0.0951,0.0171,-0.0019,0.0198,-0.0312,0.0085,0.0064,0.0094,0.0548,0.0835]],[[22,22,12,-2,-2,22,-2,-2,10,14,-2,-2,1,-2,-2],[0.9173,0.5575,0.0792,-2.0,-2.0,0.8835,-2.0,-2.0,0.6028,0.0073,-2.0,-2.0,0.8858,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,0.0066,0.0151,0.0922,0.0714,0.0048,0.0083,0.079,-0.0016,0.0047,-0.012,0.0356,-0.0029,-0.002,-0.0392]],[[3,22,-2,16,-2,-2,17,-2,3,-2,-2],[1.6043,0.6414,-2.0,-0.189,-2.0,-2.0,0.0127,-2.0,1.9836,-2.0,-2.0],[1,2,-1,4,-1,-1,7,-1,9,-1,-1],[6,3,-1,5,-1,-1,8,-1,10,-1,-1],[-0.0003,-0.0014,0.0673,-0.0018,0.0396,-0.0185,0.0076,-0.0057,0.009,0.025,0.0715]],[[22,2,22,-2,-2,9,-2,-2,18,-2,10,-2,-2],[0.9261,0.9843,0.6705,-2.0,-2.0,5.0,-2.0,-2.0,0.4194,-2.0,0.6331,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0,0.0062,0.0035,0.0779,0.0046,0.0109,0.0031,0.0883,-0.0015,0.0454,-0.0018,0.0129,-0.031]],[[22,22,19,-2,-2,-2,0,6,-2,-2,11,-2,-2],[0.7943,0.77,0.7991,-2.0,-2.0,-2.0,0.7975,0.3458,-2.0,-2.0,0.9838,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,11,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0001,0.0083,0.0069,0.003,0.0496,0.1134,-0.0009,0.002,0.0541,0.0033,-0.0021,-0.0443,0.0043]],[[22,22,22,-2,-2,12,-2,-2,4,13,-2,-2,16,-2,-2],[0.9173,0.8835,0.8076,-2.0,-2.0,0.0171,-2.0,-2.0,-0.0795,0.0206,-2.0,-2.0,0.0183,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,0.0059,0.0036,0.0433,-0.0353,0.0129,-0.0004,0.1138,-0.0013,0.0064,-0.0354,0.0499,-0.0018,-0.0591,-0.0152]],[[3,11,-2,22,-2,-2,1,7,-2,-2,3,-2,-2],[1.3974,0.1046,-2.0,0.9507,-2.0,-2.0,0.9693,1.9721,-2.0,-2.0,1.7763,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0003,-0.0012,0.0503,-0.0015,0.0131,-0.0261,0.0059,0.002,-0.0085,0.0449,0.01,0.0952,0.0458]],[[10,19,-2,17,-2,-2,8,12,-2,-2,3,-2,-2],[0.4773,0.7151,-2.0,0.0675,-2.0,-2.0,0.905,0.2892,-2.0,-2.0,0.5949,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[0.0002,0.0078,0.089,0.0065,0.0041,0.0549,-0.0008,-0.0026,-0.0339,0.0173,0.0006,-0.0129,0.0485]],[[10,18,19,-2,-2,6,-2,-2,3,2,-2,-2,12,-2,-2],[0.4773,0.4361,0.7312,-2.0,-2.0,0.3445,-2.0,-2.0,1.8506,0.9845,-2.0,-2.0,0.4765,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,0.0069,0.014,0.0864,0.0536,0.0051,0.1019,0.0144,-0.0008,-0.0013,-0.0243,0.0075,0.0076,0.061,-0.0483]],[[7,22,17,-2,-2,17,-2,-2,8,10,-2,-2,15,-2,-2],[1.8499,0.9515,0.2415,-2.0,-2.0,0.1991,-2.0,-2.0,0.7473,0.4756,-2.0,-2.0,0.7528,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0,-0.0005,0.0041,0.0318,-0.0191,-0.0016,-0.0291,0.0103,0.0054,0.0022,0.0411,-0.0476,0.0102,0.0825,0.0645]],[[22,16,1,-2,-2,3,-2,-2,3,10,-2,-2,5,-2,-2],[0.7943,0.1173,0.9546,-2.0,-2.0,0.9089,-2.0,-2.0,1.4496,0.4367,-2.0,-2.0,0.1681,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0003,0.0074,0.0019,0.06,-0.0436,0.0131,0.0834,0.0603,-0.0004,-0.0011,0.0345,-0.0167,0.0054,0.0165,0.0738]],[[16,-2,22,12,-2,-2,17,-2,-2],[-0.2396,-2.0,0.9261,0.0533,-2.0,-2.0,0.0158,-2.0,-2.0],[1,-1,3,4,-1,-1,7,-1,-1],[2,-1,6,5,-1,-1,8,-1,-1],[-0.0001,0.0635,-0.0004,0.0037,0.008,0.0412,-0.0013,-0.077,-0.011]],[[22,22,3,-2,-2,12,-2,-2,19,17,-2,-2,7,-2,-2],[0.9261,0.8943,1.6817,-2.0,-2.0,0.0177,-2.0,-2.0,0.844,0.1608,-2.0,-2.0,-0.5,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0,0.0048,0.0028,0.0021,0.0577,0.0105,0.0108,0.0917,-0.0011,0.0008,-0.0099,0.0607,-0.0023,-0.0552,-0.025]],[[10,6,3,-2,-2,14,-2,-2,22,9,-2,-2,11,-2,-2],[0.4851,0.3732,1.6987,-2.0,-2.0,0.2509,-2.0,-2.0,0.8076,5.0,-2.0,-2.0,0.9371,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,0.0053,0.0121,0.097,0.0374,0.0029,0.0053,0.0691,-0.0008,0.0061,-0.0038,0.0625,-0.0013,-0.0306,-0.0025]],[[22,17,16,-2,-2,-2,6,0,-2,-2,12,-2,-2],[0.9261,0.2859,0.1095,-2.0,-2.0,-2.0,0.3732,0.8356,-2.0,-2.0,0.2695,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,11,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,12,-1,-1],[0.0002,0.0041,0.0049,0.0102,0.0428,-0.0236,-0.0007,0.0025,0.0499,-0.0163,-0.0015,-0.0267,0.019]],[[0,10,6,-2,-2,14,-2,-2,22,17,-2,-2,10,-2,-2],[0.784,0.7459,0.3802,-2.0,-2.0,0.1227,-2.0,-2.0,0.9537,0.2223,-2.0,-2.0,0.6811,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,0.0025,0.0017,0.0414,0.0008,0.0103,0.0248,0.2138,-0.0009,0.0031,0.032,-0.0078,-0.002,0.0282,-0.0342]],[[22,17,16,-2,-2,22,-2,-2,10,8,-2,-2,2,-2,-2],[0.9528,0.2223,0.1113,-2.0,-2.0,0.7648,-2.0,-2.0,0.6811,0.9051,-2.0,-2.0,0.732,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0,0.0031,0.0049,0.0087,0.0552,-0.0023,0.0347,-0.0387,-0.001,0.0022,0.0009,0.1099,-0.0021,0.0439,-0.0353]],[[4,13,-2,5,-2,-2,22,4,-2,-2,17,-2,-2],[-0.0795,0.0204,-2.0,-0.1477,-2.0,-2.0,0.7943,0.1537,-2.0,-2.0,0.143,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0002,0.0063,-0.009,0.0089,0.0212,0.0697,-0.0006,0.0057,0.0214,0.0651,-0.0012,-0.0319,-0.0027]],[[10,14,12,-2,-2,2,-2,-2,8,3,-2,-2,10,-2,-2],[0.4851,0.2543,0.0746,-2.0,-2.0,0.8915,-2.0,-2.0,0.9059,1.9068,-2.0,-2.0,0.6759,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,0.0051,0.0038,-0.0001,0.0356,0.0111,0.0935,0.0139,-0.0007,-0.0025,-0.0307,0.0289,0.0007,0.0933,-0.0025]],[[4,-2,3,1,-2,-2,15,-2,-2],[-0.2257,-2.0,1.3369,0.8927,-2.0,-2.0,0.3308,-2.0,-2.0],[1,-1,3,4,-1,-1,7,-1,-1],[2,-1,6,5,-1,-1,8,-1,-1],[0.0001,0.0631,-0.0001,-0.0007,0.0185,-0.0183,0.0033,-0.0345,0.028]],[[22,17,11,-2,-2,3,-2,-2,4,5,-2,-2,10,-2,-2],[0.9527,0.2223,0.978,-2.0,-2.0,0.0473,-2.0,-2.0,-0.0829,-0.1457,-2.0,-2.0,0.6313,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0,0.0031,0.0049,0.0143,0.0639,-0.0023,0.0211,-0.0279,-0.0009,0.0059,0.0059,0.0536,-0.0013,0.0144,-0.03]],[[4,12,18,-2,-2,9,-2,-2,11,22,-2,-2,1,-2,-2],[-0.0832,0.0678,0.6481,-2.0,-2.0,5.5,-2.0,-2.0,0.9682,0.6307,-2.0,-2.0,0.9208,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0002,0.0058,0.0004,0.0136,-0.0168,0.0093,0.0774,0.0436,-0.0002,-0.0014,0.0696,-0.0182,0.0016,0.1904,0.0078]],[[10,8,4,-2,-2,-2,22,11,-2,-2,2,-2,-2],[0.5932,0.9059,-0.2243,-2.0,-2.0,-2.0,0.9552,0.9834,-2.0,-2.0,0.732,-2.0,-2.0],[1,2,3,-1,-1,-1,7,8,-1,-1,11,-1,-1],[6,5,4,-1,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0,0.0028,0.0013,0.0598,0.0008,0.0887,-0.0007,0.0022,-0.0005,0.0352,-0.0014,0.0268,-0.027]],[[3,17,16,-2,-2,19,-2,-2,2,-2,13,-2,-2],[1.8602,0.1545,-0.1877,-2.0,-2.0,0.8622,-2.0,-2.0,0.5255,-2.0,0.2524,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0002,-0.0006,-0.0019,0.03,-0.0231,0.0004,0.0375,-0.0127,0.0042,-0.0266,0.0053,0.0496,-0.0153]],[[10,6,15,-2,-2,19,-2,-2,3,8,-2,-2,8,-2,-2],[0.4522,0.4624,0.5491,-2.0,-2.0,0.802,-2.0,-2.0,1.8666,0.905,-2.0,-2.0,0.7515,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,0.0049,0.0103,0.0473,0.0976,0.0019,-0.0347,0.0276,-0.0005,-0.0008,-0.0285,0.0047,0.0056,-0.0229,0.0614]],[[22,12,-2,-2,11,3,-2,-2,8,-2,-2],[0.6192,0.3667,-2.0,-2.0,0.9682,1.7713,-2.0,-2.0,0.7485,-2.0,-2.0],[1,2,-1,-1,5,6,-1,-1,9,-1,-1],[4,3,-1,-1,8,7,-1,-1,10,-1,-1],[-0.0001,0.0077,0.0713,0.0443,-0.0004,-0.0013,-0.0175,0.023,0.0009,-0.0592,0.0135]],[[17,10,8,-2,-2,10,-2,-2,18,1,-2,-2,3,-2,-2],[0.1983,0.4881,0.7329,-2.0,-2.0,0.5876,-2.0,-2.0,0.8167,0.8959,-2.0,-2.0,1.0282,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0002,-0.0007,0.0028,0.0047,0.0587,-0.0012,-0.0361,-0.01,0.0023,0.007,0.0934,0.0308,0.0002,-0.0049,0.068]],[[13,11,6,-2,-2,1,-2,-2,4,5,-2,-2,1,-2,-2],[0.1368,0.9857,0.3099,-2.0,-2.0,0.9297,-2.0,-2.0,0.065,0.0103,-2.0,-2.0,0.8913,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0006,-0.0016,0.0441,-0.0239,0.0013,0.1097,0.0065,0.0024,0.0042,-0.0117,0.048,-0.0014,0.1146,-0.0308]],[[3,8,4,-2,-2,3,-2,-2,15,-2,10,-2,-2],[1.965,0.9049,-0.0799,-2.0,-2.0,0.5949,-2.0,-2.0,0.1281,-2.0,0.3436,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0001,-0.0004,-0.0015,0.0189,-0.023,0.0005,-0.0077,0.0347,0.0042,-0.0326,0.006,0.0483,0.0651]],[[22,12,-2,-2,1,17,-2,-2,2,-2,-2],[0.6419,0.775,-2.0,-2.0,0.8925,0.149,-2.0,-2.0,0.9847,-2.0,-2.0],[1,2,-1,-1,5,6,-1,-1,9,-1,-1],[4,3,-1,-1,8,7,-1,-1,10,-1,-1],[-0.0,0.0072,0.0724,0.0281,-0.0003,0.0019,-0.0082,0.0625,-0.0011,-0.0317,0.0065]],[[3,22,-2,22,-2,-2,17,-2,7,-2,-2],[1.9644,0.5543,-2.0,0.7026,-2.0,-2.0,-0.0115,-2.0,2.2165,-2.0,-2.0],[1,2,-1,4,-1,-1,7,-1,9,-1,-1],[6,3,-1,5,-1,-1,8,-1,10,-1,-1],[0.0,-0.0003,0.0681,-0.0005,-0.0507,-0.0037,0.0047,-0.0168,0.0064,0.0645,0.0587]],[[4,22,1,-2,-2,17,-2,-2,6,-2,-2],[0.2043,0.9507,0.987,-2.0,-2.0,0.296,-2.0,-2.0,0.7321,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,-1],[-0.0,0.0002,0.0025,0.0028,0.048,-0.0006,-0.0103,0.09,-0.0046,-0.0344,-0.0699]],[[17,16,-2,15,-2,-2,1,11,-2,-2,22,-2,-2],[0.0716,-0.2826,-2.0,0.0538,-2.0,-2.0,0.8731,0.8883,-2.0,-2.0,0.8076,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0001,-0.0032,0.0481,-0.0047,-0.0767,-0.0334,0.0003,0.0049,0.0164,0.1306,-0.0004,0.0275,-0.0114]],[[12,11,6,-2,-2,1,-2,-2,12,7,-2,-2,22,-2,-2],[0.269,0.9834,0.3144,-2.0,-2.0,0.9209,-2.0,-2.0,0.458,0.7752,-2.0,-2.0,0.9863,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0003,-0.0003,-0.0012,0.048,-0.0215,0.0016,0.1418,0.0085,0.0027,0.0063,0.0994,0.033,0.0004,0.0411,-0.0206]],[[7,22,-2,2,-2,-2,2,-2,12,-2,-2],[1.8506,0.6204,-2.0,0.7748,-2.0,-2.0,0.5625,-2.0,0.4765,-2.0,-2.0],[1,2,-1,4,-1,-1,7,-1,9,-1,-1],[6,3,-1,5,-1,-1,8,-1,10,-1,-1],[0.0001,-0.0003,0.0548,-0.0005,0.0153,-0.0096,0.0036,-0.0161,0.0046,0.0486,0.0105]],[[22,13,-2,-2,22,9,-2,-2,19,-2,-2],[0.5562,0.0273,-2.0,-2.0,0.8764,5.0,-2.0,-2.0,0.835,-2.0,-2.0],[1,2,-1,-1,5,6,-1,-1,9,-1,-1],[4,3,-1,-1,8,7,-1,-1,10,-1,-1],[-0.0002,0.006,0.0754,0.0362,-0.0004,-0.0035,-0.0458,-0.0086,-0.0,0.0146,-0.0096]],[[3,0,10,-2,-2,8,-2,-2,16,11,-2,-2,3,-2,-2],[1.39,0.8355,0.8377,-2.0,-2.0,0.9716,-2.0,-2.0,0.1262,0.9905,-2.0,-2.0,1.8124,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,-0.0005,0.0007,-0.0001,0.0761,-0.0012,-0.0319,-0.0013,0.0024,-0.0006,0.0076,-0.0612,0.0067,0.0595,0.0342]],[[3,17,17,-2,-2,5,-2,-2,1,22,-2,-2,22,-2,-2],[1.8617,0.1985,-0.0536,-2.0,-2.0,0.1231,-2.0,-2.0,0.9702,0.9631,-2.0,-2.0,0.8961,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0,-0.0004,-0.001,0.0303,-0.0141,0.0011,0.0646,0.0011,0.0041,0.0018,0.0541,-0.0238,0.0062,0.0603,0.0561]],[[22,12,-2,-2,17,17,-2,-2,0,-2,-2],[0.5547,0.0792,-2.0,-2.0,0.0716,-0.0517,-2.0,-2.0,0.798,-2.0,-2.0],[1,2,-1,-1,5,6,-1,-1,9,-1,-1],[4,3,-1,-1,8,7,-1,-1,10,-1,-1],[-0.0,0.0055,0.0725,0.0506,-0.0002,-0.0032,0.0179,-0.0387,0.0002,0.0226,-0.0107]],[[8,4,12,-2,-2,16,-2,-2,10,16,-2,-2,22,-2,-2],[0.9071,-0.0763,0.0691,-2.0,-2.0,-0.0215,-2.0,-2.0,0.6813,0.0975,-2.0,-2.0,0.9531,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,-0.001,0.0031,-0.0145,0.0492,-0.0017,-0.0598,-0.0162,0.0012,0.0131,0.0184,0.1311,0.0002,0.0151,-0.0099]],[[22,19,-2,19,-2,-2,19,16,-2,-2,2,-2,-2],[0.9532,0.7171,-2.0,0.797,-2.0,-2.0,0.8379,0.0227,-2.0,-2.0,0.5626,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0,0.0018,0.1084,0.0013,-0.0222,0.0157,-0.0006,0.001,-0.0203,0.0284,-0.0014,-0.0523,-0.0175]],[[3,22,-2,22,-2,-2,17,-2,22,-2,-2],[1.9787,0.6204,-2.0,0.7431,-2.0,-2.0,-0.0115,-2.0,0.7917,-2.0,-2.0],[1,2,-1,4,-1,-1,7,-1,9,-1,-1],[6,3,-1,5,-1,-1,8,-1,10,-1,-1],[-0.0,-0.0003,0.0563,-0.0004,-0.0427,-0.0022,0.0035,-0.0355,0.0056,0.0648,0.0625]],[[1,11,4,-2,-2,17,-2,-2,10,22,-2,-2,19,-2,-2],[0.8779,0.9048,-0.2614,-2.0,-2.0,0.138,-2.0,-2.0,0.9699,0.9509,-2.0,-2.0,0.8749,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0002,0.0015,0.0001,0.0553,-0.0059,0.0138,0.0155,0.141,-0.0007,-0.0003,0.02,-0.0167,-0.0026,0.0018,-0.0522]],[[3,16,16,-2,-2,22,-2,-2,8,3,-2,-2,8,-2,-2],[1.8506,0.2552,0.2413,-2.0,-2.0,0.9771,-2.0,-2.0,0.7473,1.9708,-2.0,-2.0,0.9574,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,-0.0003,-0.0001,-0.003,0.0927,-0.0048,-0.0691,-0.013,0.0035,0.0011,-0.0421,0.0265,0.0053,0.0548,0.0183]],[[4,5,16,-2,-2,3,-2,-2,1,2,-2,-2,11,-2,-2],[-0.0899,-0.1261,-0.2341,-2.0,-2.0,1.8571,-2.0,-2.0,0.8841,0.9095,-2.0,-2.0,0.969,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,0.0043,0.0008,0.0384,-0.0485,0.0086,0.0652,0.0388,-0.0004,0.0014,-0.0016,0.0723,-0.0008,-0.028,0.004]],[[0,17,10,-2,-2,11,-2,-2,4,0,-2,-2,-2],[0.8392,0.1983,0.7934,-2.0,-2.0,0.9672,-2.0,-2.0,0.2235,0.9327,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,-1],[-0.0001,0.001,-0.0002,-0.0056,0.0442,0.0048,0.0155,0.0935,-0.001,-0.0008,-0.0256,0.0085,-0.066]],[[19,17,4,-2,-2,13,-2,-2,6,16,-2,-2,6,-2,-2],[0.835,0.0891,-0.1282,-2.0,-2.0,0.1388,-2.0,-2.0,0.4574,0.1174,-2.0,-2.0,0.4838,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0004,0.0011,-0.0009,0.0708,-0.023,0.0027,0.014,0.0812,-0.0011,-0.0029,-0.0696,-0.0239,-0.0005,0.077,-0.0085]],[[3,7,10,-2,-2,9,-2,-2,7,-2,8,-2,-2],[1.8665,0.9427,0.6024,-2.0,-2.0,5.0,-2.0,-2.0,0.9045,-2.0,0.7485,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0001,-0.0004,0.0001,0.0216,-0.0033,-0.0029,-0.0512,-0.0151,0.0024,-0.0354,0.0034,0.0092,0.0572]],[[22,16,-2,-2,9,6,-2,-2,2,-2,-2],[0.6419,0.115,-2.0,-2.0,7.0,0.4599,-2.0,-2.0,0.9845,-2.0,-2.0],[1,2,-1,-1,5,6,-1,-1,9,-1,-1],[4,3,-1,-1,8,7,-1,-1,10,-1,-1],[-0.0003,0.005,0.0355,0.0721,-0.0005,-0.003,0.0146,-0.0414,-0.0,-0.0133,0.0237]],[[17,16,19,-2,-2,0,-2,-2,5,12,-2,-2,22,-2,-2],[0.1431,-0.1936,0.8455,-2.0,-2.0,0.3654,-2.0,-2.0,0.0703,0.0784,-2.0,-2.0,0.6312,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,-0.0011,0.0038,0.0617,-0.0028,-0.0014,-0.0394,-0.0142,0.0007,0.0086,0.0072,0.1555,0.0004,0.0753,0.0023]],[[13,22,-2,12,-2,-2,13,7,-2,-2,13,-2,-2],[0.1589,0.6335,-2.0,0.1469,-2.0,-2.0,0.2279,0.7752,-2.0,-2.0,0.2588,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[0.0002,-0.0002,0.0739,-0.0004,0.004,-0.027,0.002,0.0064,0.113,0.0342,0.0003,-0.0424,0.0127]],[[15,22,-2,16,-2,-2,3,22,-2,-2,3,-2,-2],[0.341,0.7071,-2.0,-0.1852,-2.0,-2.0,1.9834,0.8792,-2.0,-2.0,2.8108,-2.0,-2.0],[1,2,-1,4,-1,-1,7,8,-1,-1,11,-1,-1],[6,3,-1,5,-1,-1,10,9,-1,-1,12,-1,-1],[-0.0004,-0.0043,0.0674,-0.0067,-0.0015,-0.066,-0.0001,-0.0004,-0.0155,-0.0012,0.0041,0.0692,0.0369]],[[13,8,6,-2,-2,7,-2,-2,13,8,-2,-2,13,-2,-2],[0.1368,0.9122,0.3817,-2.0,-2.0,0.585,-2.0,-2.0,0.2297,0.9011,-2.0,-2.0,0.3432,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0,-0.0005,-0.0016,0.0214,-0.029,0.0006,-0.0029,0.0324,0.0015,0.0044,0.0286,0.1734,-0.0007,-0.0399,0.0127]],[[3,7,18,-2,-2,10,-2,-2,13,3,-2,-2,-2],[1.8506,0.7151,0.8198,-2.0,-2.0,0.9304,-2.0,-2.0,0.2524,1.9368,-2.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,-1],[-0.0001,-0.0004,0.0004,0.0289,-0.0119,-0.0014,-0.0205,0.0516,0.0028,0.0038,0.0539,0.0276,-0.0142]],[[22,22,22,-2,-2,17,-2,-2,19,14,-2,-2,0,-2,-2],[0.9261,0.8943,0.8074,-2.0,-2.0,0.2211,-2.0,-2.0,0.8456,0.1817,-2.0,-2.0,0.726,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,0.0023,-0.0,0.023,-0.0375,0.0084,0.0664,-0.011,-0.0005,0.0008,0.0011,0.0568,-0.0013,-0.0315,-0.0164]],[[8,22,8,-2,-2,14,-2,-2,10,11,-2,-2,7,-2,-2],[0.9059,0.9173,0.8284,-2.0,-2.0,0.0126,-2.0,-2.0,0.6849,0.9595,-2.0,-2.0,0.6867,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0003,-0.0006,0.0026,0.0528,-0.0239,-0.0012,-0.0372,-0.0023,0.0012,0.0098,0.0323,0.1307,0.0005,-0.003,0.0413]],[[22,22,5,-2,-2,17,-2,-2,22,15,-2,-2,22,-2,-2],[0.7943,0.7374,0.171,-2.0,-2.0,0.1825,-2.0,-2.0,0.879,0.6229,-2.0,-2.0,0.9261,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0002,0.0035,0.0014,-0.0048,0.0819,0.0098,0.1022,0.0164,-0.0002,-0.0055,0.0163,-0.05,0.0001,0.0385,-0.0041]],[[4,16,12,-2,-2,1,-2,-2,8,6,-2,-2,8,-2,-2],[-0.0829,-0.145,0.05,-2.0,-2.0,0.6737,-2.0,-2.0,0.7715,0.4383,-2.0,-2.0,0.8204,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,0.003,-0.0005,-0.0362,0.0385,0.0072,0.0716,0.0291,-0.0002,-0.0035,0.0342,-0.0348,0.0001,0.0558,-0.0023]],[[17,15,-2,-2,17,-2,22,-2,-2],[-0.0523,0.0196,-2.0,-2.0,-0.0155,-2.0,0.9515,-2.0,-2.0],[1,2,-1,-1,5,-1,7,-1,-1],[4,3,-1,-1,6,-1,8,-1,-1],[0.0002,0.0056,0.0093,0.0728,0.0,-0.0848,0.0002,0.0136,-0.0049]],[[17,2,11,-2,-2,8,-2,-2,18,8,-2,-2,16,-2,-2],[0.1983,0.9694,0.9816,-2.0,-2.0,0.9683,-2.0,-2.0,0.8174,0.9055,-2.0,-2.0,0.1825,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0006,-0.0013,-0.0121,-0.0718,0.0007,-0.0115,0.0468,0.0014,0.005,0.0158,0.097,-0.0002,0.0401,-0.0239]],[[4,-2,13,22,-2,-2,15,-2,-2],[-0.2614,-2.0,0.1513,0.6435,-2.0,-2.0,0.1656,-2.0,-2.0],[1,-1,3,4,-1,-1,7,-1,-1],[2,-1,6,5,-1,-1,8,-1,-1],[-0.0,0.0598,-0.0001,-0.0006,0.0681,-0.0089,0.0019,-0.0627,0.0228]],[[2,14,13,-2,-2,2,-2,-2,1,17,-2,-2,4,-2,-2],[0.9845,0.1344,0.1386,-2.0,-2.0,0.772,-2.0,-2.0,0.9506,0.1804,-2.0,-2.0,0.201,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,-0.0005,-0.001,-0.0192,0.0087,0.0024,0.0594,-0.0088,0.0013,0.0101,0.034,0.1062,0.0005,0.0116,-0.062]],[[22,8,-2,-2,10,-2,1,-2,-2],[0.6335,0.8771,-2.0,-2.0,0.0524,-2.0,0.8859,-2.0,-2.0],[1,2,-1,-1,5,-1,7,-1,-1],[4,3,-1,-1,6,-1,8,-1,-1],[0.0,0.005,0.0648,0.0741,-0.0001,-0.0542,0.0,0.0163,-0.0075]],[[2,4,13,-2,-2,6,-2,-2,1,17,-2,-2,9,-2,-2],[0.9847,-0.0899,0.0014,-2.0,-2.0,0.8309,-2.0,-2.0,0.9644,0.1804,-2.0,-2.0,7.0,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0,-0.0007,0.0028,-0.0334,0.0329,-0.0011,-0.0208,0.017,0.0014,0.0088,0.0061,0.1265,0.0006,-0.0195,0.0184]],[[18,4,-2,-2,16,13,-2,-2,4,-2,-2],[0.4345,-0.0874,-2.0,-2.0,0.1141,0.1257,-2.0,-2.0,0.0185,-2.0,-2.0],[1,2,-1,-1,5,6,-1,-1,9,-1,-1],[4,3,-1,-1,8,7,-1,-1,10,-1,-1],[-0.0,0.0057,0.0747,-0.0093,-0.0002,-0.0015,-0.0274,0.0074,0.0006,0.0709,0.0028]],[[0,3,17,-2,-2,12,-2,-2,2,15,-2,-2,16,-2,-2],[0.8423,0.7151,0.1601,-2.0,-2.0,0.0191,-2.0,-2.0,0.9843,0.9171,-2.0,-2.0,0.2552,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,0.001,0.0039,0.0088,0.0757,-0.0001,0.0242,-0.007,-0.0006,-0.0015,-0.0138,-0.0497,0.0003,0.0105,-0.067]],[[19,-2,3,22,-2,-2,8,-2,-2],[0.6671,-2.0,1.8665,0.8764,-2.0,-2.0,0.7515,-2.0,-2.0],[1,-1,3,4,-1,-1,7,-1,-1],[2,-1,6,5,-1,-1,8,-1,-1],[-0.0003,-0.0656,-0.0002,-0.0004,-0.021,-0.0009,0.0025,0.002,0.0529]],[[2,10,8,-2,-2,10,-2,-2,1,11,-2,-2,14,-2,-2],[0.9504,0.4773,0.6625,-2.0,-2.0,0.5228,-2.0,-2.0,0.9301,0.9383,-2.0,-2.0,0.0766,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0001,-0.0007,0.0018,0.0028,0.0508,-0.0012,-0.0739,-0.0126,0.0009,0.0083,0.0182,0.1319,0.0003,0.0109,-0.0187]],[[4,6,16,-2,-2,16,-2,-2,8,-2,16,-2,-2],[0.014,0.3177,0.0462,-2.0,-2.0,0.1145,-2.0,-2.0,0.7488,-2.0,0.0442,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[-0.0001,0.0012,0.0056,0.0195,0.1081,0.0005,-0.0035,0.0506,-0.0005,-0.0506,-0.0004,0.0716,-0.0075]],[[17,15,-2,-2,0,-2,17,-2,-2],[-0.0523,0.0254,-2.0,-2.0,0.3408,-2.0,0.0722,-2.0,-2.0],[1,2,-1,-1,5,-1,7,-1,-1],[4,3,-1,-1,6,-1,8,-1,-1],[0.0003,0.0049,0.0077,0.0726,0.0001,-0.0573,0.0003,-0.0241,0.0068]],[[11,5,1,-2,-2,13,-2,-2,4,0,-2,-2,19,-2,-2],[0.9685,-0.0492,0.4287,-2.0,-2.0,0.1387,-2.0,-2.0,0.201,0.7329,-2.0,-2.0,0.915,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[-0.0001,-0.0007,0.0029,-0.0021,0.0769,-0.001,-0.0224,0.015,0.0008,0.0013,-0.0499,0.0178,-0.004,-0.0512,-0.0635]],[[16,17,13,-2,-2,3,-2,-2,22,-2,-2],[0.2552,0.1985,0.1267,-2.0,-2.0,1.2112,-2.0,-2.0,0.9771,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,-1],[-0.0002,-0.0,-0.0006,-0.0131,0.0065,0.0015,0.0071,0.0479,-0.0041,-0.0592,-0.0326]],[[16,5,0,-2,-2,5,-2,-2,22,-2,-2],[0.2552,0.1929,0.8243,-2.0,-2.0,0.2016,-2.0,-2.0,0.977,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,-1],[0.0,0.0002,-0.0,0.0077,-0.0097,0.0038,0.0887,0.0152,-0.0037,-0.0586,-0.0297]],[[11,2,17,-2,-2,12,-2,-2,1,-2,16,-2,-2],[0.9682,0.7901,0.1563,-2.0,-2.0,0.2604,-2.0,-2.0,0.9214,-2.0,0.0408,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,-1,11,-1,-1],[8,5,4,-1,-1,7,-1,-1,10,-1,12,-1,-1],[0.0,-0.0006,0.001,-0.0066,0.0484,-0.0012,-0.0265,0.0147,0.001,0.0887,0.0004,0.1396,0.0023]],[[22,6,17,-2,-2,19,-2,-2,17,12,-2,-2,18,-2,-2],[0.9532,0.5603,0.2199,-2.0,-2.0,0.797,-2.0,-2.0,0.0619,0.3449,-2.0,-2.0,0.6928,-2.0,-2.0],[1,2,3,-1,-1,6,-1,-1,9,10,-1,-1,13,-1,-1],[8,5,4,-1,-1,7,-1,-1,12,11,-1,-1,14,-1,-1],[0.0003,0.002,-0.0007,0.0128,-0.0453,0.0037,-0.0151,0.0402,-0.0002,-0.0044,-0.0272,-0.0959,0.0002,0.026,-0.0046]]]}},JC={lo:.07,hi:.9,late:.4,on:1,dbg:0,tune:.3,lateEnd:.12,lateRun:3,lateOk:.7,f_ok:.3,f_tail:.3,f_m:-.06,f_e:.25,s_ok:.5,s_e:.6,g_m:0,g_ok:.6,g_h:.8,g_e:.3,l_end:.6,b_lo:.75,b_hi:1.25,bijna:0};
+/* a guitar about half a semitone out of tune can be read one semitone too high or too low: let both readings compete equally */
+/*JC*/function jcTuneAlt(best,bestBy,cur0,tdev){if(!JC.on||Math.abs(tdev)<JC.tune)return best;const alt=bestBy[cur0+(tdev<0?1:-1)];return alt&&best&&best.c===cur0&&alt.s>best.s*1.02?alt:best;}
+/*JC*/function jcFeat(fr,beats,hasOnset){const v=fr.filter(f=>f.j),n=v.length,mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,mg=f=>f.j.m==null?(f.j.ok?.1:-.1):f.j.m;
+ const ok=v.filter(f=>f.j.ok),es=fr.map(f=>f.e==null?1:f.e);
+ let first=-1;for(let i=0;i+1<n;i++)if(v[i].j.ok&&v[i+1].j.ok){first=i;break;}
+ const rest=first>=0?v.slice(first):[],tail=v.filter(f=>f.b>beats*.5);
+ /* last run: the longest stretch at the end that is mostly the wanted chord (a very late change) */
+ let ls=-1,okc=0;for(let i=n-1;i>=0;i--){if(v[i].j.ok)okc++;if(okc/(n-i)>=JC.lateOk&&v[i].j.ok)ls=i;}
+ const hc={};v.forEach(f=>{if(!f.j.ok&&f.j.heard)hc[f.j.heard]=(hc[f.j.heard]||0)+1;});const hm=Math.max(0,...Object.values(hc));
+ return{n,okAll:n?ok.length/n:0,okRest:rest.length?rest.filter(f=>f.j.ok).length/rest.length:0,okTail:tail.length?tail.filter(f=>f.j.ok).length/tail.length:0,
+  del:first>=0?v[first].b:-1,mAll:mean(v.map(mg)),mRest:first>=0?mean(rest.map(mg)):-1,hcon:n-ok.length?hm/(n-ok.length):0,e:mean(es),
+  on:hasOnset===undefined?-1:hasOnset?1:0,ls:ls>=0?v[ls].b:-1,lsn:ls>=0?n-ls:0,beats};}
+/*JC*/function jcDecide(v0,x){const st=v0.st,b=x.beats;
+ if(st==='fout'||st==='stil'){
+  /* the wanted chord only at the very end: changed very late, but changed */
+  if(x.ls>=b*.5&&x.ls<=b-JC.lateEnd&&x.lsn>=JC.lateRun)return{st:'laat',d:Math.round(x.ls*10)/10};
+  if(st==='fout'&&(x.okAll>=JC.f_ok||x.okTail>=JC.f_tail||x.mAll>=JC.f_m||x.e<JC.f_e))return{st:'twijfel',was:st};
+  if(st==='stil'&&((x.n>=3&&x.okAll>=JC.s_ok)||x.e>=JC.s_e))return{st:'twijfel',was:st};
+  return v0;}
+ if(st==='goed'||st==='laat'){
+  if(x.mRest<JC.g_m||(x.okAll<JC.g_ok&&x.hcon>=JC.g_h)||x.e<JC.g_e)return{st:'twijfel',was:st};
+  if(st==='laat'&&x.del>b-JC.l_end)return{st:'twijfel',was:st};
+  if(JC.bijna&&x.del>=JC.b_lo&&x.del<=JC.b_hi)return{st:'bijna',d:Math.round(x.del*10)/10};}
+ return v0;}
+/*JC*/function jcVerdict(v0,fr,beats,hasOnset,cx){if(!JC.on)return v0;if(JC.half)fr=fr.filter((f,i)=>i%2);const x=jcFeat(fr,beats,hasOnset);jcMore(x,fr,cx);const r=jmDecide(v0,x);if(JC.dbg){r.x=x;r.v0=v0.st;}return r;}
+/* trained judge: two small sets of decision trees (played right or not / late or on time), learned from simulated players */
+/*JC*/function jmP(M,x,F){let y=M.b;for(const [f,h,l,r,v] of M.t){let i=0;while(l[i]>=0){const q=Math.round((+x[F[f[i]]]||0)*1e4)/1e4;i=q<=h[i]?l[i]:r[i];}y+=v[i];}return 1/(1+Math.exp(-y));}
+/*JC*/function jmDecide(v0,x){if(v0.st==='stil'&&x.n<3)return v0;const p=jmP(JM.R,x,JM.f),bad=v0.st==='fout'||v0.st==='stil';
+ if(p<=JC.lo)return bad?v0:{st:'fout',heard:null};
+ if(p<JC.hi)return{st:'twijfel',was:v0.st};
+ if(!x.isN&&jmP(JM.L,x,JM.f)>=JC.late)return{st:'laat',d:Math.round(Math.max(1,x.del>0?x.del:x.ls)*10)/10};
+ return{st:'goed'};}
+/* extra evidence: did the previous / next chord of the piece sound instead, how steady, how many strums, how well the whole recording lined up */
+/*JC*/function jcMore(x,fr,cx){cx=cx||{};const v=fr.filter(f=>f.j),n=v.length||1,h=v.filter(f=>f.b<=x.beats*.5),q=v.filter(f=>f.b>=x.beats*.25&&f.b<=x.beats*.9),sm=(a,g)=>a.length?a.reduce((y,f)=>y+g(f),0)/a.length:0,ok=f=>f.j.ok?1:0;
+ x.okH=sm(h,ok);x.okQ=sm(q,ok);x.pvH=cx.prev?sm(h,f=>f.j.heard===cx.prev?1:0):0;x.pvA=cx.prev?sm(v,f=>f.j.heard===cx.prev?1:0):0;x.nxA=cx.next?sm(v,f=>f.j.heard===cx.next?1:0):0;
+ x.top=sm(v,f=>f.j.heard===cx.name?1:0);const ms=v.map(f=>f.j.m==null?(f.j.ok?.1:-.1):f.j.m).sort((a,b)=>a-b);x.mMed=ms.length?ms[ms.length>>1]:-1;x.m80=ms.length?ms[Math.floor(ms.length*.8)]:-1;
+ const hc={};v.forEach(f=>{if(f.j.heard)hc[f.j.heard]=(hc[f.j.heard]||0)+1;});x.dom=Math.max(0,...Object.values(hc))/n;x.bv=sm(v,f=>f.j.bv||0);
+ x.al=cx.al==null?-1:cx.al;x.nr=cx.nr==null?-1:cx.nr;x.nOn=cx.nOn==null?-1:cx.nOn/x.beats;x.same=cx.prev&&cx.prev===cx.name?1:0;x.isN=cx.isN?1:0;x.eH=sm(fr.filter(f=>f.b<=1),f=>f.e==null?1:f.e);x.cov=v.length/(fr.length||1);x.lsf=x.lsn/n;}
+function jcCx(k){const nm=q=>q&&q.t==='c'?q.n:null,S=song.steps;return{prev:nm(S[k-1]),next:nm(S[k+1]),name:nm(S[k]),isN:S[k].t==='n'};}
+/* end confidence */
 function scoreFeatures(F,O){
  const fr=F.filter(x=>x.ch||x.f0);if(!F.some(x=>x.r>.02)){$('fmsg').textContent=T('noGuitar');return;}
  const isN=song.steps[0].t==='n',P0=60/bpm,cen=x=>x.t+(x.w||0);O=O||onsetFromFrames(F);
@@ -781,8 +1073,8 @@ function scoreFeatures(F,O){
  const pk=onsetPeaks(O),firstOn=(pk.find(p=>F.some(x=>x.r>.02&&Math.abs(cen(x)-p.t)<.6))||pk[0]||{t:F.find(x=>x.r>.02).t}).t;
  /* background noise: quiet frames before the first strum */
  const lead=F.filter(x=>cen(x)<firstOn-.25&&x.ch).sort((a,b)=>a.r-b.r),qn=lead.slice(0,Math.max(0,Math.ceil(lead.length*.5)));
- let nch=null,noisy=false;const gr=F.filter(x=>cen(x)>firstOn&&x.r>.008).map(x=>x.r).sort((a,b)=>a-b),gmed=gr.length?gr[gr.length>>1]:0;
- if(qn.length>=4&&!isN){nch=new Float32Array(12);qn.forEach(x=>{for(let i=0;i<12;i++)nch[i]+=x.ch[i]/qn.length;});const nr=qn.reduce((a,x)=>a+x.r,0)/qn.length;noisy=gmed>0&&nr>gmed*.2;if(nr<gmed*.03)nch=null;}
+ let nch=null,noisy=false,nrG=null;const gr=F.filter(x=>cen(x)>firstOn&&x.r>.008).map(x=>x.r).sort((a,b)=>a-b),gmed=gr.length?gr[gr.length>>1]:0;
+ if(qn.length>=4&&!isN){nch=new Float32Array(12);qn.forEach(x=>{for(let i=0;i<12;i++)nch[i]+=x.ch[i]/qn.length;});const nr=qn.reduce((a,x)=>a+x.r,0)/qn.length;noisy=gmed>0&&nr>gmed*.2;nrG=gmed?nr/gmed:null;if(nr<gmed*.03)nch=null;}
  /* frame lookup */
  const ts=F.map(cen),idx=t=>{let a=0,b=ts.length;while(a<b){const m=(a+b)>>1;if(ts[m]<t)a=m+1;else b=m;}return a;};
  const shifts=isN?[0,1,2,3,4,5,-1,-2]:[0,1,2,3,4,5,-1,-2],cur0=capoShift(),J={};
@@ -802,14 +1094,16 @@ function scoreFeatures(F,O){
  /* players start on time and drift later, not the other way round: of the alignments that fit almost as well, take the earliest start */
  for(const c of shifts){const m=bestBy[c].s,ns=all[c].filter(x=>!x.cd.skip),m0=ns.reduce((a,x)=>Math.max(a,x.s),0),pool=m>m0*1.15+tot*.05?all[c]:ns,mm=pool.reduce((a,x)=>Math.max(a,x.s),0);bestBy[c]=pool.filter(x=>x.s>=mm*.92).sort((a,b)=>a.cd.bt(0)-b.cd.bt(0)||b.s-a.s)[0];bestBy[c].s=mm;}
  best=bestBy[cur0]||bestBy[0];
+ best=jcTuneAlt(best,bestBy,cur0,tdev);
  for(const c of shifts){const b=bestBy[c];if(b&&c!==best.c&&b.s>best.s*1.25+tot*.06)best=b;}
  const c=best.c,bt=best.cd.bt;
  /* strums only tell 'not played' apart when they stand out (a clipped or squashed recording has hardly any) */
  const onRel=pk.filter(p=>p.t>=bt(0)-.1&&p.t<=bt(tot)).length>=Math.min(song.steps.length*1.5,tot*.35);
  /* judge every part */
  res=song.steps.map((s,k)=>{const st=bt(acc[k]),en=bt(acc[k]+s.b),spbL=(en-st)/s.b,list=[];
-  for(let i=idx(st-.02);i<F.length&&ts[i]<en-.02;i++){const b=(ts[i]-st-.12)/spbL;list.push({b:Math.max(0,b),j:jud(k,i,c)});}
-  const hasOn=O.coarse||!onRel?undefined:pk.some(p=>p.t>=st-.06&&p.t<en-.1*spbL);return verdict(list,s.b,hasOn);});
+  for(let i=idx(st-.02);i<F.length&&ts[i]<en-.02;i++){const b=(ts[i]-st-.12)/spbL;list.push({b:Math.max(0,b),j:jud(k,i,c),e:gmed?F[i].r/gmed:1});}
+  const po=pk.filter(p=>p.t>=st-.06&&p.t<en-.1*spbL).length,hasOn=O.coarse||!onRel?undefined:po>0,nm=q=>q&&q.t==='c'?q.n:null;
+  return verdict(list,s.b,hasOn,{prev:nm(song.steps[k-1]),next:nm(song.steps[k+1]),name:nm(s),al:best.s/tot,nr:nrG,nOn:O.coarse?null:po,isN});});
  /* capo checkbox follows what was heard */
  let note='';const cents=Math.round(100*(c-cur0+tdev));
  if(c!==cur0){if(song.capo&&(c===song.capo||c===0)){$('capo').checked=c===song.capo;}
@@ -817,8 +1111,9 @@ function scoreFeatures(F,O){
  else if(!isN&&Math.abs(cents)>=30)note=' '+T('tuneOff')(cents);
  const played=60/(best.cd.p||P0);if(Math.abs(played-bpm)/bpm>.03)note+=' '+T('tempoNote')(Math.round(played*(best.cd.kind==='beat'?1:1)));
  if(noisy)note+=' '+T('noisy');
+ SEGS=song.steps.map((s,k)=>({st:bt(acc[k]),en:bt(acc[k]+s.b)}));SCC={c,tdev};SCK=null;
  cur=-1;lastJudged=true;renderTL();renderResults(true);save();
- $('fmsg').textContent=T('fileDone')(song.steps.length,Math.round(bpm),bt(0).toFixed(1))+note;if(isMob())goView('res');else $('res').scrollIntoView({behavior:'smooth'});}
+ $('fmsg').textContent=T('fileDone')(song.steps.length,Math.round(bpm),bt(0).toFixed(1))+note;stringCheck();if(isMob())goView('res');else $('res').scrollIntoView({behavior:'smooth'});}
 const fmtT=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');};
 let AN=null;
 function progUI(){const m=$('fmsg');m.innerHTML='';const w=document.createElement('div');w.className='prog';
@@ -852,9 +1147,9 @@ $('file').addEventListener('change',async e=>{
  if(AN){AN.cancel=true;AN.end();}const P=progUI();AN=P;
  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{});
  const finish=(F,O)=>{P.end();if(P.cancel){$('fmsg').textContent=T('cancelled');return;}scoreFeatures(F,O);};
- let ab=null;
+ let ab=null;RECAB=null;SCK=null;
  try{P.set(T('anRead')((f.size/1048576).toFixed(1)),null,null);const buf=await f.arrayBuffer();if(P.cancel)throw 0;
-  P.set(T('anDecode'),null,null);ab=await withTimeout(ctx.decodeAudioData(buf),20000);}catch(err){ab=null;}
+  P.set(T('anDecode'),null,null);ab=await withTimeout(ctx.decodeAudioData(buf),20000);RECAB=ab;}catch(err){ab=null;}
  if(P.cancel){P.end();$('fmsg').textContent=T('cancelled');return;}
  if(ab){const sr=ab.sampleRate,d=ab.getChannelData(0),F=[],hop=Math.floor(sr*.05),total=Math.max(1,Math.floor((d.length-N)/hop)),tc=performance.now();let n=0;
   for(let i=0;i+N<d.length;i+=hop){const seg=d.subarray(i,i+N),r=rms(seg);F.push({t:i/sr,w:N/2/sr,r,ch:r>.008?chroma36(seg,sr):null,f0:r>.008&&song.steps[0].t==='n'?yin(seg,sr):0});
@@ -880,6 +1175,114 @@ $('tune').addEventListener('click',async()=>{
   $('tneedle').style.transform=`translateX(${Math.max(-100,Math.min(100,c*2))}px)`;$('tneedle').style.background=Math.abs(c)<6?'var(--ok)':'var(--acc)';
   [...$('strs').children].forEach((e,k)=>e.classList.toggle('on',STR[k]===near));},120);
 });
+
+/* ---------- quick check before playing (tuning, room noise, level) + input choice (voorbereiding) ---------- */
+const PC_KEY='gcdev-pre';/* per device + room: not synced between devices */
+const pcGet=()=>{try{return JSON.parse(localStorage.getItem(PC_KEY)||'null');}catch(e){return null;}};
+const pcPut=r=>{try{localStorage.setItem(PC_KEY,JSON.stringify(r));}catch(e){}};
+const pcCls=v=>v==='ok'?'ok':['bad','quiet','loud','none'].includes(v)?'bad':'warn';
+const escH=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function pcStatHTML(r){r=r||pcGet();if(!r||!r.t)return `<span class="warn">${T('pcNot')}</span>`;
+ const tu=r.tune==='ok'?T('pcT').ok:r.tune==='part'?T('pcT').part(r.tn||0):T('pcT').skip;
+ const P=[[pcCls(r.tune==='part'?'warn':r.tune==='ok'?'ok':'skip'),tu],[pcCls(r.room),T('pcR')[r.room]||T('pcR').skip],[pcCls(r.level),T('pcL')[r.level]||T('pcL').skip]];
+ return P.map(([c,t])=>`<span class="${c}">${t}</span>`).join(' · ')+(Date.now()-r.t>12*3600e3?` <span class="mut">${T('pcOld')}</span>`:'');}
+function lbUI(){const lb=$('liveBar');if(!lb)return;lb.classList.toggle('run',!!run);
+ $('lbStart').textContent=pausedAt!==null?T('resumeB'):T('startB');
+ const h=pcStatHTML();$('lbStat').innerHTML=h;$('recStat').innerHTML=h;}
+/* the first live start on this device opens the check; afterwards only the status line reminds.
+   Automated test browsers (navigator.webdriver) skip the automatic opening unless gcdev-pretest=1. */
+function preGate(cont){let force=false;try{force=localStorage.getItem('gcdev-pretest')==='1';}catch(e){}
+ if(pcGet()||(navigator.webdriver&&!force))return false;pcOpen(cont);return true;}
+const PC={step:-1,r:null,st:[],iv:0,to:0,cont:null};
+function pcClear(){clearInterval(PC.iv);clearTimeout(PC.to);PC.iv=0;PC.to=0;}
+function pcOpen(cont){if(run)return;PC.cont=cont||null;if(tuning)$('tune').click();
+ PC.r={t:0,tune:'skip',tn:0,room:'skip',level:'skip'};PC.st=['','',''];$('pc').hidden=false;pcStep(-1);}
+function pcClose(){pcClear();$('pc').hidden=true;if(PC.r&&PC.r.t)pcPut(PC.r);lbUI();}
+function pcFinish(go){PC.r.t=Date.now();pcPut(PC.r);pcClose();const c=PC.cont;PC.cont=null;if(go&&c)c();}
+function pcSteps(){$('pcSteps').innerHTML=T('pcS').map((n,k)=>`<li class="${PC.st[k]}${PC.step===k?' on':''}">${k+1} · ${n}</li>`).join('');}
+function pcBtns(list){const w=$('pcBtns');w.innerHTML='';list.forEach(([id,lab,go,fn])=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=lab;if(go)b.className='go';b.addEventListener('click',fn);w.appendChild(b);});
+ const f=w.querySelector('.go')||w.firstChild;if(f)f.focus({preventScroll:true});}
+const pcMsg=(cls,txt)=>{const m=$('pcMsg');if(m){m.className='pcmsg '+cls;m.textContent=txt;}};
+async function pcMic(k){if(await getMic())return true;
+ $('pcBody').innerHTML=`<p class="pcmsg bad">${T('pcMicNo')}</p>`;
+ pcBtns([['pcRetry',T('pcRetry'),true,()=>pcStep(k)],['pcSkipAll',PC.cont?T('pcSkipAll'):T('pcClose'),false,()=>pcFinish(true)]]);return false;}
+async function pcStep(k){pcClear();PC.step=k;pcSteps();const B=$('pcBody'),skip=()=>{PC.st[k]='skip';PC.r[['tune','room','level'][k]]='skip';pcStep(k+1);};
+ if(k===-1){B.innerHTML=`<p>${T('pcIntro')}</p><div class="inrow"><label for="pcDev">${T('inL')}</label><select id="pcDev"></select></div>`;
+  $('pcDev').addEventListener('change',inChange);inList();
+  pcBtns([['pcGo',T('pcGo'),true,()=>pcStep(0)],['pcSkipAll',PC.cont?T('pcSkipAll'):T('pcClose'),false,()=>{if(PC.cont)pcFinish(true);else pcClose();}]]);return;}
+ if(k===3){PC.r.t=Date.now();pcPut(PC.r);lbUI();const good=PC.r.tune==='ok'&&PC.r.room==='ok'&&PC.r.level==='ok';
+  B.innerHTML=`<p class="pcstat">${pcStatHTML(PC.r)}</p><p class="pcmsg ${good?'ok':'warn'}">${good?T('pcDoneOk'):T('pcDoneWarn')}</p>`;
+  pcBtns(PC.cont?[['pcPlay',T('pcPlay'),true,()=>pcFinish(true)],['pcAgain',T('pcRetry'),false,()=>pcStep(0)]]:[['pcDone',T('pcClose'),true,()=>pcFinish(false)],['pcAgain',T('pcRetry'),false,()=>pcStep(0)]]);return;}
+ if(!await pcMic(k))return;
+ if(k===0){/* tuning: every open string within ±10 cent, with the tuner's pitch detector */
+  B.innerHTML=`<p>${T('pcTuneP')}</p><div class="pcstr">${STR.map((s,i)=>`<span id="pcs${i}">${s[0][0]}<small>${T('strNames')[i]}</small></span>`).join('')}</div>
+   <div class="pcread"><b id="pcNote">–</b><span id="pcCent" class="mut"></span></div><div class="needle"><i id="pcNeedle"></i></div><p id="pcMsg" class="pcmsg"></p>`;
+  const ok=[0,0,0,0,0,0],hist=[];let last=-1,streak=0;
+  const nb=()=>{const n=ok.filter(x=>x).length;$('pcNext').textContent=n===6?T('pcNext'):T('pcSkip');$('pcNext').className=n===6?'go':'';};
+  const nowS=()=>{const i=ok.indexOf(0);STR.forEach((s,j)=>$('pcs'+j).classList.toggle('now',j===i));if(i>=0)pcMsg('',T('pcTuneNow')(T('str')[i]));};
+  const next=()=>{const n=ok.filter(x=>x).length;PC.r.tn=n;PC.r.tune=n===6?'ok':n?'part':'skip';PC.st[0]=n===6?'ok':n?'warn':'skip';pcStep(1);};
+  pcBtns([['pcNext',T('pcSkip'),false,next]]);nowS();
+  PC.iv=setInterval(()=>{if(!an)return;an.getFloatTimeDomainData(buf);if(rms(buf)<.006){hist.length=0;streak=0;return;}
+   let f=yin(buf,ctx.sampleRate);if(!f)return;hist.push(f);if(hist.length>5)hist.shift();if(hist.length<3)return;f=[...hist].sort((x,y)=>x-y)[hist.length>>1];
+   const m=69+12*Math.log2(f/440);let i=0;STR.forEach((s,j)=>{if(Math.abs(s[1]-m)<Math.abs(STR[i][1]-m))i=j;});const c=Math.round((m-STR[i][1])*100);
+   $('pcNote').textContent=STR[i][0];$('pcCent').textContent=`${c>0?'+':''}${c} cent`;
+   $('pcNeedle').style.transform=`translateX(${Math.max(-100,Math.min(100,c*2))}px)`;$('pcNeedle').style.background=Math.abs(c)<=10?'var(--ok)':'var(--acc)';
+   if(Math.abs(c)>150){streak=0;pcMsg('warn',T('pcOpenStr'));return;}
+   if(i!==last){last=i;streak=0;}
+   if(Math.abs(c)<=10){streak=Math.max(0,streak)+1;if(streak>=3&&!ok[i]){ok[i]=1;$('pcs'+i).classList.add('ok');nb();}}
+   else{streak=Math.min(0,streak)-1;if(ok[i]&&streak<=-4){ok[i]=0;$('pcs'+i).classList.remove('ok');nb();}}
+   if(ok.every(x=>x)){pcClear();pcMsg('ok',T('pcTuneAll'));STR.forEach((s,j)=>$('pcs'+j).classList.remove('now'));PC.to=setTimeout(next,1500);return;}
+   if(Math.abs(c)<=10){if(ok[i])nowS();else pcMsg('ok',STR[i][0]+': '+T('tOk'));}
+   else pcMsg('warn',`${STR[i][0]} (${T('str')[i]}): `+(Math.abs(c)>60?T('tFar'):c<0?'↑ '+T('tUp'):'↓ '+T('tDown')));},100);
+  return;}
+ if(k===1){/* room: 3 s of silence */
+  B.innerHTML=`<p>${T('pcRoomP')}</p><div class="pcbar"><i id="pcBar"></i></div><p id="pcMsg" class="pcmsg">${T('pcRoomRun')}</p>`;
+  pcBtns([['pcSkip',T('pcSkip'),false,skip]]);const v=[];let t0=0;
+  PC.to=setTimeout(()=>{t0=performance.now();PC.iv=setInterval(()=>{if(!an)return;an.getFloatTimeDomainData(buf);v.push(rms(buf));const el=performance.now()-t0;$('pcBar').style.width=Math.min(100,el/30)+'%';
+   if(el<3000)return;pcClear();v.sort((a,b)=>a-b);const q=v[Math.floor(v.length*.7)]||0;PC.r.noise=+q.toFixed(5);
+   const r=q<.005?'ok':q<.01?'warn':'bad';PC.r.room=r;PC.st[1]=r;pcSteps();pcMsg(r,T(r==='ok'?'pcRoomOk':r==='warn'?'pcRoomWarn':'pcRoomBad'));
+   pcBtns([['pcNext',T('pcNext'),r!=='bad',()=>pcStep(2)],['pcRetry',T('pcRetry'),r==='bad',()=>pcStep(1)]]);},100);},1500);
+  return;}
+ if(k===2){/* level: one strum, not too quiet, not clipped */
+  B.innerHTML=`<p>${T('pcLevelP')}</p><div class="pcbar"><i id="pcBar"></i></div><p id="pcMsg" class="pcmsg">${T('pcLevelRun')}</p>`;
+  pcBtns([['pcSkip',T('pcSkip'),false,skip]]);
+  const nz=PC.r.noise||0,t0=performance.now();let maxR=0,clip=0,on=0;
+  PC.iv=setInterval(()=>{if(!an)return;an.getFloatTimeDomainData(buf);const r=rms(buf);let n=0;for(let i=0;i<buf.length;i++)if(Math.abs(buf[i])>=.95)n++;
+   maxR=Math.max(maxR,r);clip=Math.max(clip,n/buf.length);const now=performance.now();
+   const bar=$('pcBar');bar.style.width=Math.max(0,Math.min(100,(20*Math.log10(r+1e-9)+60)/60*100))+'%';bar.style.background=n/buf.length>.002?'var(--bad)':r<.012?'var(--bad)':r<.03?'var(--late)':'var(--ok)';
+   if(!on&&r>Math.max(.012,3*nz))on=now;
+   if(!(on&&now-on>1200)&&now-t0<7000)return;pcClear();
+   let lv=clip>.002?'loud':maxR<.004?'none':maxR<.012?'quiet':maxR<.03?'low':'ok',txt=T({loud:'pcLoud',none:'pcNone',quiet:'pcQuiet',low:'pcLow',ok:'pcLevelOk'}[lv]);
+   if((lv==='ok'||lv==='low')&&nz&&maxR<5*nz){lv='low';txt=T('pcSnr');}
+   PC.r.level=lv;PC.r.peak=+maxR.toFixed(4);PC.st[2]=pcCls(lv);pcSteps();pcMsg(pcCls(lv),txt);
+   pcBtns([['pcNext',T('pcNext'),lv==='ok'||lv==='low',()=>pcStep(3)],['pcRetry',T('pcRetry'),!(lv==='ok'||lv==='low'),()=>pcStep(2)]]);},50);
+  return;}
+}
+$('pcX').addEventListener('click',()=>{PC.cont=null;pcClose();});
+$('pc').addEventListener('keydown',e=>{if(e.key==='Escape'){PC.cont=null;pcClose();}});
+$('lbCheck').addEventListener('click',()=>pcOpen(null));$('recCheck').addEventListener('click',()=>pcOpen(null));
+$('lbStart').addEventListener('click',()=>{if(run)return;start(pausedAt!==null?lastListen:true);});
+$('lbFile').addEventListener('click',()=>{if(isMob())goView('tools');setTimeout(()=>$('recBox').scrollIntoView({behavior:'smooth',block:'start'}),50);});
+
+/* input choice: built-in microphone, cable adapter (iRig) or USB audio interface */
+const CABLE=/irig|usb|interface|focusrite|scarlett|behringer|uphoria|presonus|steinberg|audient|motu|line ?6|rocksmith|real ?tone|guitar|instrument|line.in|sonic ?port/i;
+async function inList(){const sels=[$('inDev'),$('pcDev')].filter(Boolean);const md=navigator.mediaDevices;
+ if(!md||!md.enumerateDevices){sels.forEach(s=>s.disabled=true);return;}
+ let ds=[];try{ds=(await md.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications');}catch(e){}
+ const cur=inDev(),html=`<option value="">${escH(T('inDef'))}</option>`+ds.map((d,i)=>`<option value="${escH(d.deviceId)}">${escH(d.label||T('inN')(i+1))}</option>`).join('');
+ sels.forEach(s=>{s.innerHTML=html;s.value=ds.some(d=>d.deviceId===cur)?cur:'';});
+ const tr=stream&&stream.getAudioTracks()[0],m=[];
+ if(!ds.length||!ds.some(d=>d.label))m.push(T('inNoLbl'));
+ if(tr){m.push(T('inUsing')(tr.label||T('inDef')));if(CABLE.test(tr.label||''))m.push(T('inCable'));
+  let st={};try{st=tr.getSettings()||{};}catch(e){}m.push(st.echoCancellation===true||st.noiseSuppression===true||st.autoGainControl===true?T('inFxBad'):T('inFxOk'));
+  if(cur&&st.deviceId&&st.deviceId!==cur)m.push(T('inGone'));}
+ $('inMsg').textContent=m.join(' ');}
+async function inChange(e){const v=e.target.value;try{if(v)localStorage.setItem(IN_KEY,v);else localStorage.removeItem(IN_KEY);}catch(err){}
+ if(run){inList();return;}/* applies after this round */
+ const wasOpen=!!an;if(tuning)$('tune').click();if(wasOpen){closeMic();await getMic();}inList();}
+$('inDev').addEventListener('change',inChange);$('inRef').addEventListener('click',inList);
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>inList());
+inList();
 
 /* ---------- controls ---------- */
 const setLang=l=>{lang=l;try{localStorage.setItem('gc-lang',l);}catch(e){}applyLang();};
@@ -927,6 +1330,163 @@ $('stop').addEventListener('click',()=>jumpTo(cur>=0&&cur<song.steps.length?cur:
  lane.addEventListener('pointerup',end);lane.addEventListener('pointercancel',end);}
 $('tl').addEventListener('click',e=>{const b=e.target.closest('span');if(b)jumpTo([...$('tl').children].indexOf(b));});
 $('restart').addEventListener('click',()=>{pausedAt=null;setBtns();start(lastListen);});
+/* ---------- test recordings for helpers: script + microphone recording + labels; stays on this device (IndexedDB), export as .zip ---------- */
+Object.assign(TX.en,{trH:'Test recording (for helpers)',
+ trIntro:'Help make the coach better. Choose what you will do (the script), press Start and play along with the normal guide. The app records the sound and remembers what you meant to do. Everything stays on this phone until you export it yourself.',
+ trSongL:(n,p)=>`Piece: <b>${n}</b> at ${p}%. Change the piece at the top and the speed in the Play tab.`,
+ trScriptL:'What will you do?',trPartL:'Which part?',trAltL:'What do you play instead?',
+ trScripts:{ok:'Play everything right',wrong:'Play one part wrong',skip:'Skip one part',late:'Change late on one part',mix:'Mix: one wrong, one late, one skipped',free:'Play freely, label afterwards'},
+ trPlanH:'Your script',trDoOk:x=>`play ${x}`,trDoWrong:(x,a)=>`play <b>${a}</b> instead of ${x}`,trDoSkip:x=>`<b>don't play</b> (${x}): rest your hand on the strings`,
+ trDoLate:(x,p,d)=>p?`keep playing ${p} for <b>${d} more clicks</b>, then ${x}`:`start ${x} <b>${d} click${d>1?'s':''} late</b>`,trFree:'play as you like; you say afterwards what you did',
+ trGuitarL:'Guitar',trGuitars:{ac:'Acoustic (steel strings)',cl:'Classical (nylon strings)',elamp:'Electric through an amp',eldry:'Electric without amp',other:'Other'},
+ trRoomL:'Room / noise',trRooms:{quiet:'Quiet room',room:'Normal room (some sounds)',tv:'TV or music on',out:'Outside / street',big:'Big echoing room'},
+ trLevelL:'Player',trLevels:{l0:'Beginner',l1:'Plays a bit',l2:'Experienced'},
+ trPhoneL:'Phone (make / model)',trWhoL:'Your name or initials (optional)',trHeadL:'Guide sound through headphones',
+ trGo:'Start test recording',trNoRec:'This browser cannot record sound. Try Chrome or Safari.',trNoMic:'The microphone is blocked, so nothing was recorded. Allow the microphone and try again.',
+ trBan:(k,n,d)=>`● REC · part ${k}/${n}: ${d}`,trBanNext:d=>` · next: ${d}`,trBanPre:d=>`● REC · get ready · part 1: ${d}`,
+ trRevH:'Check what you really did',trRevP:'The script is filled in. Did something go differently? Change that part (for example: part 4 was also wrong). Not sure? Choose "not sure"; that part is then left out.',
+ trKinds:{ok:'right',late:'late',wrong:'wrong',silent:'not played',x:'not sure'},trPlayed:'played',trOther:'something else',
+ trNoteL:'Anything special? (optional)',trSave:'Save',trDiscard:'Discard',trCancel:'Cancel',trPartial:'Stopped early: only the parts you reached are used.',
+ trSaved:n=>`Saved. ${n} test recording${n===1?'':'s'} on this device.`,trNone:'No test recordings yet.',trCount:n=>`${n} test recording${n===1?'':'s'} on this device`,
+ trLabels:'Labels',trDel:'Delete',trExport:'Export all (.zip)',trShare:'Share…',trClear:'Delete all',trSureDel:'Delete this test recording?',trSureClear:n=>`Delete all ${n} test recordings from this device?`,trSureDiscard:'Throw this recording away?',
+ trExported:n=>`Exported ${n} recordings. Send the .zip file to the app maker (for example by mail, WhatsApp or a drive).`,trBusy:'Busy…',trErr:'Could not save on this device.'});
+Object.assign(TX.tr,{trH:'Test kaydı (yardımcılar için)',
+ trIntro:'Koçun daha iyi olmasına yardım et. Ne yapacağını seç (senaryo), Başlat\'a bas ve normal rehberle birlikte çal. Uygulama sesi kaydeder ve ne yapmak istediğini hatırlar. Sen dışa aktarana kadar her şey bu telefonda kalır.',
+ trSongL:(n,p)=>`Parça: <b>${n}</b>, hız %${p}. Parçayı yukarıdan, hızı Çal sekmesinden değiştir.`,
+ trScriptL:'Ne yapacaksın?',trPartL:'Hangi bölüm?',trAltL:'Onun yerine ne çalacaksın?',
+ trScripts:{ok:'Her şeyi doğru çal',wrong:'Bir bölümü yanlış çal',skip:'Bir bölümü atla',late:'Bir bölümde geç geç',mix:'Karışık: biri yanlış, biri geç, biri atlanmış',free:'Serbest çal, sonra etiketle'},
+ trPlanH:'Senaryon',trDoOk:x=>`${x} çal`,trDoWrong:(x,a)=>`${x} yerine <b>${a}</b> çal`,trDoSkip:x=>`<b>çalma</b> (${x}): elini tellerin üstüne koy`,
+ trDoLate:(x,p,d)=>p?`${p} akorunu <b>${d} tık daha</b> çal, sonra ${x}`:`${x} notasına <b>${d} tık geç</b> başla`,trFree:'istediğin gibi çal; sonra ne yaptığını söylersin',
+ trGuitarL:'Gitar',trGuitars:{ac:'Akustik (çelik tel)',cl:'Klasik (naylon tel)',elamp:'Elektro, amfiyle',eldry:'Elektro, amfisiz',other:'Diğer'},
+ trRoomL:'Oda / gürültü',trRooms:{quiet:'Sessiz oda',room:'Normal oda (biraz ses)',tv:'TV veya müzik açık',out:'Dışarıda / sokak',big:'Büyük, yankılı oda'},
+ trLevelL:'Çalan',trLevels:{l0:'Yeni başlayan',l1:'Biraz çalıyor',l2:'Deneyimli'},
+ trPhoneL:'Telefon (marka / model)',trWhoL:'Adın veya baş harflerin (isteğe bağlı)',trHeadL:'Rehber sesi kulaklıktan',
+ trGo:'Test kaydını başlat',trNoRec:'Bu tarayıcı ses kaydedemiyor. Chrome veya Safari dene.',trNoMic:'Mikrofon engelli, bu yüzden hiçbir şey kaydedilmedi. Mikrofona izin ver ve tekrar dene.',
+ trBan:(k,n,d)=>`● KAYIT · bölüm ${k}/${n}: ${d}`,trBanNext:d=>` · sonra: ${d}`,trBanPre:d=>`● KAYIT · hazırlan · bölüm 1: ${d}`,
+ trRevH:'Gerçekte ne yaptığını kontrol et',trRevP:'Senaryo dolduruldu. Bir şey farklı mı oldu? O bölümü değiştir (örneğin: 4. bölüm de yanlıştı). Emin değil misin? "emin değilim" seç; o bölüm hesaba katılmaz.',
+ trKinds:{ok:'doğru',late:'geç',wrong:'yanlış',silent:'çalınmadı',x:'emin değilim'},trPlayed:'çalınan',trOther:'başka bir şey',
+ trNoteL:'Özel bir şey var mı? (isteğe bağlı)',trSave:'Kaydet',trDiscard:'Sil',trCancel:'Vazgeç',trPartial:'Erken durduruldu: sadece ulaştığın bölümler kullanılır.',
+ trSaved:n=>`Kaydedildi. Bu cihazda ${n} test kaydı var.`,trNone:'Henüz test kaydı yok.',trCount:n=>`Bu cihazda ${n} test kaydı`,
+ trLabels:'Etiketler',trDel:'Sil',trExport:'Hepsini dışa aktar (.zip)',trShare:'Paylaş…',trClear:'Hepsini sil',trSureDel:'Bu test kaydı silinsin mi?',trSureClear:n=>`Bu cihazdaki ${n} test kaydının hepsi silinsin mi?`,trSureDiscard:'Bu kayıt atılsın mı?',
+ trExported:n=>`${n} kayıt dışa aktarıldı. .zip dosyasını uygulamayı yapana gönder (örneğin e-posta, WhatsApp veya bir drive ile).`,trBusy:'Çalışıyor…',trErr:'Bu cihaza kaydedilemedi.'});
+const TR=(()=>{
+ const V='calbakalim-testrec-1',esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const DB={p:null,open(){return this.p||(this.p=new Promise((ok,no)=>{try{const r=indexedDB.open('calbakalim-tests',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}catch(e){no(e);}}));},
+  async tx(mode,fn){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('rec',mode),r=fn(t.objectStore('rec'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});},
+  all(){return this.tx('readonly',s=>s.getAll());},get(id){return this.tx('readonly',s=>s.get(id));},put(v){return this.tx('readwrite',s=>s.put(v));},del(id){return this.tx('readwrite',s=>s.delete(id));},clear(){return this.tx('readwrite',s=>s.clear());}};
+ const CONF={G:['C','Em','D'],C:['Am','F','G'],D:['Dm','G','A'],Em:['E','G','Am'],Am:['C','Dm','E'],E:['Em','Am','A'],Dm:['D','Am','F'],F:['Dm','C','Am'],A:['D','E','Am']};
+ const KINDS=['ok','late','wrong','silent','x'];
+ let rec=null,armed=null,pend=null,banT=0,list=[];
+ const n=()=>song.steps.length;
+ const nm=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
+ const alts=s=>s.t==='c'?(CONF[s.n]||['Am','C','G']):[1,-1,2].map(d=>nm(s.m+d));
+ const allAlts=s=>s.t==='c'?Object.keys(CH):[-2,-1,1,2].map(d=>nm(s.m+d));
+ const lateD=s=>Math.max(1,Math.min(2,Math.floor(s.b/2)));
+ // the script is the ground truth: one entry per part, same format as the simulator's truth
+ function plan(type,k,alt){const N=n(),P=song.steps.map((s,i)=>({step:i,want:label(s),kind:'ok',heard:label(s),delay_beats:0}));
+  const set=(i,kind,a)=>{const s=song.steps[i];if(!s)return;const p=P[i];p.kind=kind;
+   if(kind==='wrong')p.heard=a||alts(s)[0];else if(kind==='silent')p.heard=null;else if(kind==='late')p.delay_beats=lateD(s);};
+  if(type==='wrong')set(k,'wrong',alt);else if(type==='skip')set(k,'silent');else if(type==='late')set(Math.max(1,k),'late');
+  else if(type==='mix'&&N>=4){const a=Math.max(1,Math.round(N*.25)),b=Math.max(a+1,Math.round(N*.5)),c=Math.min(N-1,Math.max(b+1,Math.round(N*.8)));set(a,'wrong');set(b,'late');if(c>b)set(c,'silent');}
+  return P;}
+ function doTxt(p){const s=song.steps[p.step],x=label(s);if(p.kind==='wrong')return T('trDoWrong')(x,esc(p.heard||T('trOther')));if(p.kind==='silent')return T('trDoSkip')(x);
+  if(p.kind==='late'){const pr=s.t==='c'&&p.step>0?label(song.steps[p.step-1]):null;return T('trDoLate')(x,pr,p.delay_beats);}return T('trDoOk')(x);}
+ const sel=(id,obj,val)=>{const e=$(id);const v=val!==undefined?val:e.value;e.innerHTML=Object.entries(obj).map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('');if(v&&[...e.options].some(o=>o.value===v))e.value=v;};
+ function curPlan(){const t=$('trScript').value;return t==='free'?plan('ok'):plan(t,+$('trPart').value,$('trAlt').value);}
+ function render(){if(!$('trBox'))return;
+  $('trSong').innerHTML=T('trSongL')(esc(L2(song.name)),pct);
+  sel('trScript',T('trScripts'));sel('trGuitar',T('trGuitars'));sel('trRoom',T('trRooms'));sel('trLevel',T('trLevels'));
+  const t=$('trScript').value,one=t==='wrong'||t==='skip'||t==='late';$('trPartW').hidden=!one;
+  const pv=$('trPart').value,po={};song.steps.forEach((s,i)=>{if(t!=='late'||i>0)po[i]=`${T('part')} ${i+1} · ${label(s)}`;});
+  sel('trPart',po,pv&&po[pv]?pv:String(Math.min(t==='late'?3:2,n()-1)));
+  const s=song.steps[+$('trPart').value]||song.steps[0],ao={};alts(s).forEach(a=>ao[a]=a);
+  $('trAltW').hidden=t!=='wrong';sel('trAlt',ao);
+  $('trPlan').innerHTML=t==='free'?`<li>${T('trFree')}</li>`:curPlan().map(p=>`<li class="${p.kind}">${doTxt(p)}</li>`).join('');
+  $('trPlanH').textContent=T('trPlanH');
+  if(pend)renderReview();renderList();}
+ // ---- recording (hooks called from start() / the end of the live loop / stop()) ----
+ function go(){$('trMsg').textContent='';
+  if(!window.MediaRecorder||!navigator.mediaDevices){$('trMsg').textContent=T('trNoRec');return;}
+  const m={guitar:$('trGuitar').value,room:$('trRoom').value,level:$('trLevel').value,phone:$('trPhone').value.trim(),helper:$('trWho').value.trim(),headphones:$('trHead').checked};
+  try{localStorage.setItem('cbtest-meta',JSON.stringify(m));}catch(e){}  /* not a gc- key: never synced */
+  armed={script:{type:$('trScript').value,part:+$('trPart').value,alt:$('trAlt').value},plan:curPlan(),meta:m,lang};
+  if(run)stop(true);pausedAt=null;cur=-1;setBtns();if(isMob())goView('play');else $('stage').scrollIntoView?.();start(true);}
+ const pickMime=()=>['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'].find(x=>{try{return MediaRecorder.isTypeSupported(x);}catch(e){return false;}})||'';
+ function onStart(A,mic,base){if(!armed)return;const a=armed;armed=null;
+  if(!mic||base!==0||!stream){$('trMsg').textContent=T('trNoMic');ban(T('trNoMic'));setTimeout(()=>{if(!rec)ban('');},6000);return;}
+  let mr;const mime=pickMime();try{mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:128000}:undefined);}catch(e){try{mr=new MediaRecorder(stream);}catch(e2){$('trMsg').textContent=T('trNoRec');return;}}
+  const r={a,mr,chunks:[],A,c0:ctx.currentTime,c1:null,t:Date.now(),bpm,pct};mr.ondataavailable=e=>{if(e.data&&e.data.size)r.chunks.push(e.data);};mr.onstart=()=>{r.c1=ctx.currentTime;};
+  try{mr.start(1000);}catch(e){$('trMsg').textContent=T('trNoRec');return;}rec=r;
+  clearInterval(banT);banT=setInterval(()=>{if(!rec)return;const P=rec.a.plan,N=P.length,txt=i=>rec.a.script.type==='free'?T('trFree'):doTxt(P[i]);
+   if(cur<0)ban(T('trBanPre')(txt(0)));else if(cur<N)ban(T('trBan')(cur+1,N,txt(cur))+(cur+1<N?T('trBanNext')(txt(cur+1)):''));},200);}
+ function ban(h){const b=$('trBan');if(!b)return;b.innerHTML=h;b.hidden=!h;}
+ function finish(complete){const r=rec;if(!r)return;rec=null;clearInterval(banT);ban('');
+  const reached=complete?n():Math.max(0,cur),live=JSON.parse(JSON.stringify(res||[]));
+  r.mr.onstop=()=>{const type=(r.mr.mimeType||(r.chunks[0]&&r.chunks[0].type)||'audio/webm').split(';')[0],blob=new Blob(r.chunks,{type}),ext=/mp4|m4a|aac/.test(type)?'m4a':/ogg/.test(type)?'ogg':/wav/.test(type)?'wav':'webm';
+   const d=new Date(r.t),pad=x=>String(x).padStart(2,'0'),id=`t${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}-${Math.random().toString(36).slice(2,5)}`;
+   const c1=r.c1!=null?r.c1:r.c0,truth=r.a.plan.map((p,i)=>i<reached?{...p}:{...p,kind:'x'});
+   const L={format:V,id,created:d.toISOString(),app_build:BUILD,lang:r.a.lang,ua:navigator.userAgent,
+    song:song.id,song_name:L2(song.name),pct:r.pct,bpm:Math.round(r.bpm*100)/100,bpb:song.bpb,capo:$('capo').checked,song_capo:song.capo||0,pm:$('patMode').value,metro:$('metro').checked,gs:$('gsound').checked,
+    steps:song.steps.map(s=>({want:label(s),b:s.b,t:s.t})),script:r.a.script,truth_script:r.a.plan,truth,corrected:false,complete,parts_reached:reached,
+    meta:r.a.meta,note:'',audio:{file:id+'.'+ext,mime:type,dur:Math.round((Date.now()-r.t)/100)/10,t0:Math.round((r.A.t-c1)*1000)/1000,lag:Math.round((c1-r.c0)*1000)/1000},
+    live:{res:live,judged:true}};
+   pend={L,blob,isNew:true};renderReview();goView('tools');$('trBox').open=true;setTimeout(()=>$('trReview').scrollIntoView?.({block:'start'}),50);};
+  try{r.mr.stop();}catch(e){r.mr.onstop();}}
+ // ---- labels review ----
+ function renderReview(){const R=$('trReview');if(!pend){R.hidden=true;return;}R.hidden=false;const L=pend.L,K=T('trKinds'),steps=L.song===song.id?song.steps:null;
+  $('trRows').innerHTML=(!L.complete?`<p class="mut">${T('trPartial')}</p>`:'')+L.truth.map((p,i)=>{const s=steps&&steps[i],opts=s?allAlts(s):Object.keys(CH),ch=JSON.stringify(p)!==JSON.stringify(L.truth_script[i]);
+   if(p.heard&&p.kind==='wrong'&&!opts.includes(p.heard))opts.push(p.heard);
+   return `<div class="trrow${ch?' chg':''}" data-i="${i}"><span class="trp">${T('part')} ${i+1} · <b>${esc(p.want)}</b></span><select class="trk" aria-label="${T('part')} ${i+1}">${KINDS.map(k=>`<option value="${k}"${p.kind===k?' selected':''}>${esc(K[k])}</option>`).join('')}</select>`+
+    `<select class="tra" aria-label="${T('trPlayed')} ${i+1}"${p.kind==='wrong'?'':' hidden'}>${opts.map(a=>`<option${p.heard===a?' selected':''}>${esc(a)}</option>`).join('')}<option value=""${p.kind==='wrong'&&!p.heard?' selected':''}>${esc(T('trOther'))}</option></select></div>`;}).join('');
+  $('trNote').value=L.note||'';const au=$('trAudio');if(au.dataset.id!==L.id){if(au.src)URL.revokeObjectURL(au.src);au.src=URL.createObjectURL(pend.blob);au.dataset.id=L.id;}
+  $('trDiscard').textContent=pend.isNew?T('trDiscard'):T('trCancel');}
+ function readRows(){const L=pend.L;document.querySelectorAll('#trRows .trrow').forEach(row=>{const i=+row.dataset.i,p=L.truth[i],k=row.querySelector('.trk').value,a=row.querySelector('.tra');
+   p.kind=k;a.hidden=k!=='wrong';if(k==='wrong')p.heard=a.value||null;else if(k==='silent')p.heard=null;else p.heard=p.want;
+   p.delay_beats=k==='late'?(L.truth_script[i].kind==='late'?L.truth_script[i].delay_beats:1):0;
+   row.classList.toggle('chg',JSON.stringify(p)!==JSON.stringify(L.truth_script[i]));});}
+ async function saveRev(){if(!pend)return;readRows();const L=pend.L;L.note=$('trNote').value.trim();L.corrected=L.truth.some((p,i)=>JSON.stringify(p)!==JSON.stringify(L.truth_script[i]));
+  L.edited=new Date().toISOString();try{await DB.put({id:L.id,labels:L,blob:pend.blob});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}}catch(e){$('trMsg').textContent=T('trErr');return;}
+  pend=null;renderReview();await renderList();$('trMsg').textContent=T('trSaved')(list.length);}
+ // ---- list + export (.zip written here, no library, nothing is uploaded) ----
+ async function renderList(){try{list=(await DB.all()).sort((a,b)=>a.id<b.id?-1:1);}catch(e){list=[];}
+  const S=T('trScripts');$('trList').innerHTML=`<p class="mut">${list.length?T('trCount')(list.length):T('trNone')}</p>`+(list.length?`<ol class="trl">${list.map(x=>{const L=x.labels,d=new Date(L.created);
+   return `<li><span>${esc(L.song_name)} · ${esc(S[L.script.type]||L.script.type)}${L.corrected?' ✎':''} · ${Math.floor(L.audio.dur/60)}:${String(Math.round(L.audio.dur%60)).padStart(2,'0')} · ${d.toLocaleString(lang==='tr'?'tr-TR':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span><span class="btns"><button data-ed="${esc(x.id)}">${T('trLabels')}</button><button data-del="${esc(x.id)}">${T('trDel')}</button></span></li>`;}).join('')}</ol>`:'');
+  let cs=false;try{cs=!!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.zip',{type:'application/zip'})]}));}catch(e){}
+  $('trExport').hidden=$('trClear').hidden=!list.length;$('trShare').hidden=!list.length||!cs;}
+ const CRC=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0;}return d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=t[(c^d[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};})();
+ function zip(files){const parts=[],cen=[];let off=0;const enc=new TextEncoder();
+  for(const f of files){const nb=enc.encode(f.name),d=f.data,crc=CRC(d),h=new DataView(new ArrayBuffer(30));
+   h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nb.length,true);
+   parts.push(h.buffer,nb,d);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+   cen.push(c.buffer,nb);off+=30+nb.length+d.length;}
+  const cs=cen.reduce((a,b)=>a+b.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer],{type:'application/zip'});}
+ async function makeZip(){const all=await DB.all(),enc=new TextEncoder(),files=[];
+  for(const x of all){files.push({name:x.labels.audio.file,data:new Uint8Array(await x.blob.arrayBuffer())});files.push({name:x.id+'.json',data:enc.encode(JSON.stringify(x.labels,null,1))});}
+  files.unshift({name:'index.json',data:enc.encode(JSON.stringify({format:V,exported:new Date().toISOString(),count:all.length,recordings:all.map(x=>x.id)},null,1))});
+  const d=new Date(),pad=x=>String(x).padStart(2,'0');return {blob:zip(files),name:`calbakalim-tests-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.zip`,count:all.length};}
+ async function exportZip(share){$('trMsg').textContent=T('trBusy');try{const z=await makeZip();
+   if(share){await navigator.share({files:[new File([z.blob],z.name,{type:'application/zip'})],title:z.name});}
+   else{const a=document.createElement('a');a.href=URL.createObjectURL(z.blob);a.download=z.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
+   $('trMsg').textContent=T('trExported')(z.count);}catch(e){$('trMsg').textContent=e&&e.name==='AbortError'?'':T('trErr');}}
+ // short fingerprint of this app build, stored with every recording
+ const BUILD=(()=>{let h=5381;const s=(document.currentScript&&document.currentScript.text)||'';for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(16)+'-'+s.length;})();
+ function init(){if(!$('trBox'))return;render();
+  try{const m=JSON.parse(localStorage.getItem('cbtest-meta')||'null');if(m){['guitar','room','level'].forEach(k=>{const e=$('tr'+k[0].toUpperCase()+k.slice(1));if(m[k]&&[...e.options].some(o=>o.value===m[k]))e.value=m[k];});$('trPhone').value=m.phone||'';$('trWho').value=m.helper||'';$('trHead').checked=!!m.headphones;}}catch(e){}
+  if(!$('trPhone').value){const u=navigator.userAgent;$('trPhone').value=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':'';}
+  ['trScript','trPart','trAlt'].forEach(id=>$(id).addEventListener('change',render));
+  $('song').addEventListener('change',render);$('speed').addEventListener('change',render);$('trBox').addEventListener('toggle',()=>{if($('trBox').open)render();});
+  $('trGo').addEventListener('click',go);$('trRows').addEventListener('change',readRows);$('trSave').addEventListener('click',saveRev);
+  $('trDiscard').addEventListener('click',()=>{if(pend&&pend.isNew&&!confirm(T('trSureDiscard')))return;pend=null;renderReview();});
+  $('trList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.ed){const x=await DB.get(b.dataset.ed);if(x){pend={L:x.labels,blob:x.blob,isNew:false};renderReview();$('trReview').scrollIntoView?.();}}
+   else if(b.dataset.del&&confirm(T('trSureDel'))){await DB.del(b.dataset.del);if(pend&&pend.L.id===b.dataset.del){pend=null;renderReview();}renderList();}});
+  $('trExport').addEventListener('click',()=>exportZip(false));$('trShare').addEventListener('click',()=>exportZip(true));
+  $('trClear').addEventListener('click',async()=>{if(!list.length||!confirm(T('trSureClear')(list.length)))return;await DB.clear();renderList();});
+  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}
+ return {init,onStart,onEnd:()=>finish(true),onStop:()=>finish(false)};
+})();
+TR.init();
 renderSetup(true);
 let saved=null;try{saved=JSON.parse(localStorage.getItem('gc-state')||'null');}catch(e){}
 if(saved){const sg=SONGS.find(x=>x.id===saved.song);if(sg)song=sg;if(saved.pct>=1&&saved.pct<=100){pct=saved.pct;$('speed').value=pct;}
@@ -955,7 +1515,7 @@ loadLyr();applyLang();laneRO.observe($('lane'));lenUI();loadMusic();
 if(saved&&saved.step>0)jumpTo(saved.step);
 ['metro','gsound'].forEach(id=>$(id).addEventListener('change',()=>save()));
 /* ---------- phone layout ---------- */
-function mtUI(){const b=$('mtPlay');if(!b)return;b.innerHTML=run?IC_PAUSE:IC_PLAY;b.setAttribute('aria-label',run?T('stopB'):(pausedAt!==null?T('resumeB'):T('startB')));}
+function mtUI(){if(typeof lbUI==='function')lbUI();const b=$('mtPlay');if(!b)return;b.innerHTML=run?IC_PAUSE:IC_PLAY;b.setAttribute('aria-label',run?T('stopB'):(pausedAt!==null?T('resumeB'):T('startB')));}
 function goView(v){document.body.dataset.view=v;document.querySelectorAll('#mnav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));try{localStorage.setItem('gc-view',v);}catch(e){}window.scrollTo(0,0);if(v==='play'){shown='';renderStage(cur>=0&&cur<song.steps.length?cur:0,-1);buildLane();}}
 document.querySelectorAll('#mnav button').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.go)));
 $('mtPlay').addEventListener('click',()=>{if(run)$('stop').click();else start(pausedAt!==null?lastListen:true);});
